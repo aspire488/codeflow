@@ -1,101 +1,144 @@
 # CodeFlow
 
-**Execution-first learning for C Programming, HTML, CSS and JavaScript.**
+<p align="center">
+  <a href="https://codeflow-app-sigma.vercel.app">
+    <img src="https://raw.githubusercontent.com/aspire488/aspire488/main/assets/profile/codeflow-paper.dark.svg" width="820" alt="CodeFlow — a dark execution-first programming learning workspace with a C editor, output preview and execution trace">
+  </a>
+</p>
 
-CodeFlow is a static, framework-free learning app for beginner programmers, built with KTU Computer Science students in mind. Read a lesson, step through what the program does, predict its output, then check understanding with a quiz and an adaptive practice loop.
+<p align="center">
+  <strong>Learn programming by following the execution, not memorising the syntax.</strong>
+  <br>
+  <a href="https://codeflow-app-sigma.vercel.app">Launch CodeFlow</a> ·
+  <a href="#what-you-can-do">Explore features</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
 
-**Live site:** https://codeflow-app-sigma.vercel.app
-**Repository:** https://github.com/aspire488/codeflow
+<p align="center">
+  <img src="https://img.shields.io/badge/RELEASE-v1.1.0-238636?style=for-the-badge" alt="Release v1.1.0">
+  <img src="https://img.shields.io/badge/STACK-Vanilla%20JS-f1e05a?style=for-the-badge" alt="Vanilla JavaScript">
+  <img src="https://img.shields.io/badge/LICENSE-MIT-1685d4?style=for-the-badge" alt="MIT license">
+</p>
 
-No framework, no runtime build step, no API keys, no tracking. Progress stays in `localStorage`.
+---
 
-## Content
+CodeFlow is a browser-based programming learning workspace for beginners. It turns passive reading into an active loop:
 
-- 73 topics: 53 C Programming, 6 HTML, 7 CSS, 7 JavaScript
-- 44 quiz topics with 132 multiple-choice questions, each with an explanation
-- Output-prediction questions, a Logic Quest chapter map, a curated knowledge base
+<p align="center">
+  <strong>CHOOSE → UNDERSTAND → PREDICT → TRACE → PRACTISE → REVIEW</strong>
+</p>
 
-## What is implemented
+It covers **C Programming, HTML, CSS and JavaScript**, with a focus on the foundations taught to early-semester computer science students.
 
-| Area | Status | Notes |
-| --- | --- | --- |
-| Shell, routing, back/forward | Working | One hash router; every screen has a URL and active nav state; unknown routes fall back |
-| Lessons | Working | Real topic content, previous/next within a subject, completion persisted |
-| Quiz center | Working | MCQs with explanations, scoring, retry, persistence; feeds adaptive practice |
-| Output prediction | Working | Typed answers, whitespace-tolerant matching, reveal plus explanation |
-| Step-by-step visualizer | Working | Authored steps, or a computed trace for a supported `for` loop |
-| Flow diagram | Working | Statements parsed into decision, process and terminator nodes |
-| Pointer visualization | Working | Real address-of and dereference semantics for the bundled program |
-| Recursion stack | Working | Produced by evaluating `fact(n)` and recording calls and returns |
-| Loop trace | Working | The loop runs; the table shows each iteration, condition and output |
-| Logic Quest | Working (vertical slice) | Chapter map, XP, unlock chain, persistence; one execution-order challenge plus prediction levels |
-| Logic Analyzer | Working within scope | Heuristic static analysis. Not a compiler or interpreter |
-| Study assistant | Working, rule-based | Curated knowledge base. No model, no credentials |
-| Adaptive practice | Working | Recommendations from recorded right and wrong answers |
-| Progress dashboard | Working | Per-subject progress, quiz history, XP, reset |
-| PWA | Working | Service worker precaches the real tree, network-first navigation, real PNG icons |
-| Browser tests | Working | Playwright on desktop and Pixel 5 |
+## At a glance
 
-## What it is not
+| 73 topics | 132 quiz questions | 44 quiz topics | 11 screens |
+|:---:|:---:|:---:|:---:|
+| C · HTML · CSS · JS | Explained answers | 3 questions each | Learning workspace |
 
-- **Not a C interpreter.** The visualizer covers a documented subset (a `for` loop with a `printf` body, factorial recursion, one pointer demo). Everything else replays authored step data.
-- **Not an LLM.** The Study assistant matches keywords against a knowledge base and makes no network calls.
-- **Not a compiler.** The analyzer explains structure with heuristics and does not check for bugs.
-- `backend/` (Python) and `electron/` are not part of the hosted product and are not covered by the tests.
+## What you can do
+
+| Learning area | What it provides |
+| --- | --- |
+| **Topic explorer** | Browse 73 topics across C, HTML, CSS and JavaScript |
+| **Guided lessons** | Read structured explanations and worked examples, then mark topics complete |
+| **Quiz centre** | Attempt 132 explained multiple-choice questions across 44 quiz topics |
+| **Output prediction** | Predict what a snippet prints before revealing the answer |
+| **Visualisation studio** | Follow supported code through loop, flow, pointer and recursion visualisations |
+| **Logic Quest** | Progress through a chapter map with XP, unlocks and execution/prediction challenges |
+| **Logic analyser** | Inspect code with heuristic, beginner-oriented feedback |
+| **Study assistant** | Search a curated programming knowledge base using a rule-based assistant |
+| **Adaptive practice** | Get recommendations based on recorded correct and incorrect answers |
+| **Progress dashboard** | Review subject progress, quiz history and XP |
+| **Installable PWA** | Install the app and revisit its cached shell offline |
+
+## The learning loop
+
+1. Pick a topic from the subject explorer.
+2. Learn the concept through a focused lesson and example.
+3. Predict the result before revealing the answer.
+4. Use a visualiser to inspect supported execution paths.
+5. Test understanding with quizzes and practice.
+6. Track completion and performance in the progress dashboard.
+
+Progress is stored in the browser using `localStorage`. The hosted app does not require an account, API key or backend service.
+
+## Built with
+
+- **Frontend:** HTML, CSS and vanilla JavaScript.
+- **Navigation:** Hash-based client-side routing.
+- **Content:** Local structured lesson and quiz data.
+- **Persistence:** Browser `localStorage`.
+- **Offline support:** Service worker and web app manifest.
+- **Quality checks:** Node's built-in test runner and Playwright.
+
+No frontend framework and no runtime API dependency.
 
 ## Run locally
 
+**Requirements:** Node.js and npm.
+
 ```bash
+git clone https://github.com/aspire488/codeflow.git
+cd codeflow
 npm install
-npm run dev        # Vite dev server
-npm run serve      # or: static server on http://127.0.0.1:4173
+npm run dev
 ```
 
-## Testing
+For a static-server run:
 
 ```bash
-npm test           # structural + unit checks (node:test)
-npx playwright install chromium
-npm run test:e2e   # browser tests: desktop 1280x800 and Pixel 5
-npm run build      # static build; fails if a referenced script is missing
+npm run serve
 ```
 
-`npm test` adds regression checks for the defects that broke the previous build: every `<script src>` must exist, every route must map to a real screen element, no global function may be declared twice, every precached file must exist, and manifest icons must be real files.
+The static server defaults to `http://127.0.0.1:4173`.
 
-## Install as a PWA
+## Test and build
 
-Use **Install** in Chrome or Edge, or *Add to Home Screen* on iOS. The service worker serves the shell offline after the first visit.
+```bash
+npm test
+npx playwright install chromium
+npm run test:e2e
+npm run build
+```
 
-## Known limitations
+### v1.1.0 release verification
 
-- Computed visualization covers a narrow subset of C and otherwise falls back to authored steps.
-- Only one Logic Quest level is a full execution challenge; the rest are prediction challenges.
-- The analyzer is pattern-based and cannot prove correctness.
-- The assistant is keyword-driven and says so when it has no answer.
-- Accessibility is checked by automated tests only. This is not a WCAG conformance claim.
-- Performance was not benchmarked beyond build output and browser test runs.
+The release was checked against the production deployment and is tagged as [v1.1.0](https://github.com/aspire488/codeflow/releases/tag/v1.1.0) (commit fe328e6).
+
+| Verification | Result |
+| --- | ---: |
+| Unit tests | **55 passed** |
+| Local Playwright checks | **84 passed** |
+| Production Playwright checks | **70 passed** |
+| Production routes exercised | **11** |
+| Console errors / failed requests in final capture | **0** |
+
+The browser suite covered desktop and mobile workflows, themes, lessons, quizzes, visualisations, Logic Quest, the study assistant, progress and responsive layouts.
+
+## Scope and limitations
+
+CodeFlow is a learning aid, not a general-purpose programming runtime.
+
+- **Visualisation is scoped.** Computed traces cover documented examples such as a supported `for` loop, factorial recursion and a pointer demonstration. Other lesson examples use authored walkthrough data.
+- **The logic analyser is heuristic.** It is not a compiler, static proof engine or complete bug detector.
+- **The study assistant is rule-based.** It searches a curated knowledge base; it is not an LLM and makes no model/API calls.
+- **Logic Quest is a vertical slice.** It includes a chapter map, progression and challenges, not a complete game-sized curriculum.
+- **Progress is browser-local.** There is no account sync or cross-device persistence.
+- **The Python backend and Electron folders are not part of the hosted product** and are not covered by production browser verification.
+- Automated accessibility checks are not a WCAG conformance certification. Performance has not been independently benchmarked.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Keep the vanilla stack, keep content in `data/`, and run `npm test` plus `npm run test:e2e`.
-
-## Roadmap
-
-1. More Logic Quest execution challenges (arrays, pointers, recursion).
-2. A real tokeniser for the analyzer.
-3. Author traces alongside each lesson's code.
-4. Optional server-side model provider for free-form questions.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Keep the frontend framework-free, keep learning content in the data layer, and run the unit and browser suites before submitting changes.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-## Design system
+---
 
-`styles.css` is a single token layer - colour, typography, spacing, radius, elevation and motion are
-declared once at the top - followed by one component vocabulary (`.stitch-btn`, `.stitch-header`,
-`.badge`, `.filter-chip`, `.quiz-option`, `.rail` list rows, ...). Every screen is composed from those
-primitives rather than from per-screen overrides.
-
-The palette keeps the original Stitch identity: `#0d1117` canvas, `#58a6ff` accent, `#1c2026`
-surfaces, Material Symbols icons. There is no CSS framework at runtime and no build step for styles.
+<p align="center">
+  <sub>Built to make the logic visible. <a href="https://codeflow-app-sigma.vercel.app">Open CodeFlow ↗</a></sub>
+</p>
