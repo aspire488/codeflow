@@ -1,0 +1,14 @@
+Text: {a+(b*c)}[d]
+Result: balanced
+Text: abc
+Result: balanced
+Text: (a+b))
+Result: unbalanced at 5
+Text: ((a+b)
+Result: unbalanced at 0
+Text: (a]
+Result: unbalanced at 2
+Text: )(
+Result: unbalanced at 0
+Text: 
+Result: balanced

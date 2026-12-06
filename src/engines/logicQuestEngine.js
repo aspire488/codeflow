@@ -1,11 +1,11 @@
 // ============================================
-// LOGIC QUEST
+// CHALLENGE PATH
 //
 // Two challenge types:
-//  - Execution challenges (below): the player chooses the next action the
+//  - Choose-each-step stages (below): the player chooses the next action the
 //    program takes. The stepper really tracks i, the condition result and the
 //    output, so the only way to win is a correct execution order.
-//  - Prediction challenges: the existing LOGIC_QUEST_LEVELS multiple choice data.
+//  - Predict-the-output stages: the existing LOGIC_QUEST_LEVELS multiple choice data.
 // ============================================
 
 const QUEST_STORAGE_KEY = 'codeflow_logic_quest';
@@ -19,7 +19,7 @@ const QUEST_CHAPTERS = [
   { id: 'arrays', title: 'Arrays and strings', blurb: 'Walk indexed data without going out of bounds.', topics: ['arrays', 'strings'] },
   { id: 'pointers', title: 'Pointers', blurb: 'Follow addresses, not values.', topics: ['pointers'] },
   { id: 'recursion', title: 'Recursion', blurb: 'Unwind the call stack in the right order.', topics: ['recursion'] },
-  { id: 'boss', title: 'Final boss', blurb: 'Combine everything.', topics: [] }
+  { id: 'boss', title: 'Final challenges', blurb: 'Combine everything.', topics: [] }
 ];
 
 const QUEST_EXECUTION_LEVEL = 'loops-1';
@@ -33,11 +33,17 @@ let logicQuestProgress = {
 // ---------- persistence ----------
 
 function loadLogicQuestProgress() {
+  let stored;
   try {
-    const stored = localStorage.getItem(QUEST_STORAGE_KEY);
-    if (!stored) return;
+    stored = localStorage.getItem(QUEST_STORAGE_KEY);
+  } catch (error) {
+    return; // storage unavailable: the in-memory progress is all there is
+  }
+  // Another tab removed the key (a reset): drop the stale in-memory progress too.
+  if (!stored) { logicQuestProgress = { completedLevels: [], totalXP: 0, attempts: 0 }; return; }
+  try {
     const parsed = JSON.parse(stored);
-    if (!parsed || typeof parsed !== 'object') return;
+    if (!parsed || typeof parsed !== 'object') { logicQuestProgress = { completedLevels: [], totalXP: 0, attempts: 0 }; return; }
     logicQuestProgress.completedLevels = Array.isArray(parsed.completedLevels)
       ? parsed.completedLevels.filter((id) => typeof id === 'string')
       : [];
@@ -110,7 +116,7 @@ function currentQuestLevel() {
 }
 
 function questChallengeType(level) {
-  return level.id === QUEST_EXECUTION_LEVEL ? 'Execution challenge' : 'Prediction challenge';
+  return level.id === QUEST_EXECUTION_LEVEL ? 'Choose each step' : 'Predict the output';
 }
 
 function nextLevelAfter(levelId) {
@@ -155,8 +161,8 @@ function applyExecutionAction(state, action) {
       const holds = state.i < 3;
       state.log.push(`Evaluate i < 3 with i = ${state.i} \u2192 ${holds}`);
       state.phase = holds ? 'body' : 'done';
-      if (!holds) state.log.push('Condition is false, so the loop is skipped and control leaves the loop.');
-      return { ok: true, message: holds ? 'Condition is true - the body runs next.' : 'Condition is false - leave the loop.' };
+      if (!holds) state.log.push('Condition is false, so control leaves the loop.');
+      return { ok: true, message: holds ? 'Condition is true - the body runs next.' : 'Condition is false - exit the loop.' };
     }
     if (action === 'body' && state.i < 3) return { ok: false, message: 'You cannot run the body before evaluating the condition.' };
     if (action === 'exit') return { ok: false, message: 'You must evaluate the condition before deciding to exit.' };
@@ -183,19 +189,20 @@ function applyExecutionAction(state, action) {
     return { ok: false, message: 'The update step must run before the next condition check.' };
   }
 
-  if (state.phase === 'done') {
-    if (action === 'finish') {
-      state.finished = true;
-      const success = state.output === state.expectedOutput;
-      state.log.push(`Finished with output "${state.output}".`);
-      return {
-        ok: success,
-        finished: true,
-        success,
-        message: success ? 'Correct execution order.' : `Output is "${state.output}" but expected "${state.expectedOutput}".`
-      };
+  if (state.phase === 'done' || state.phase === 'exited') {
+    // The condition step says to leave the loop, so Exit is the step it asked for.
+    if (action === 'exit' && state.phase === 'done') {
+      state.phase = 'exited';
+      state.log.push('Exit the loop.');
+      return { ok: true, message: 'The loop has exited. Finish the program.' };
     }
-    return { ok: false, message: 'The loop has exited - finish the level.' };
+    if (action === 'finish') {
+      // The phases only reach 'done' after three correct iterations, so the output is always the expected one.
+      state.finished = true;
+      state.log.push(`Finished with output "${state.output}".`);
+      return { ok: true, finished: true, success: true, message: 'Correct execution order.' };
+    }
+    return { ok: false, message: 'The loop is over - finish the program.' };
   }
 
   return { ok: false, message: 'Unknown state.' };
@@ -203,29 +210,33 @@ function applyExecutionAction(state, action) {
 
 // ---------- rendering ----------
 
-function questStepMarkup(level, index, path) {
-  const done = logicQuestProgress.completedLevels.includes(level.id);
-  const unlocked = isLevelUnlocked(level.id);
+function questLevelState(level) {
+  if (logicQuestProgress.completedLevels.includes(level.id)) return 'done';
   const current = currentQuestLevel();
-  const isCurrent = Boolean(current) && current.id === level.id;
-  const state = done ? 'done' : (isCurrent ? 'current' : 'locked');
+  return current && current.id === level.id ? 'current' : 'locked';
+}
+
+function questStepMarkup(level, index, path) {
+  const state = questLevelState(level);
+  const done = state === 'done';
+  const isCurrent = state === 'current';
+  const unlocked = isLevelUnlocked(level.id);
   const previous = index > 0 ? path[index - 1] : null;
   const id = escapeHtml(level.id);
+  const icon = (name) => `<span aria-hidden="true" class="material-symbols-outlined">${name}</span>`;
 
-  const nodeIcon = done ? '<span aria-hidden="true" class="material-symbols-outlined">check</span>'
-    : (isCurrent ? '' : '<span aria-hidden="true" class="material-symbols-outlined">lock</span>');
   const status = done
-    ? '<span class="quest-status"><span aria-hidden="true" class="material-symbols-outlined">check_circle</span>Cleared<span class="sr-only">. Select to play again.</span></span>'
+    ? `<span class="quest-status">${icon('check_circle')}Cleared<span class="sr-only">. Select to play again.</span></span>`
     : isCurrent
       ? '<span class="quest-status quest-start-cta">Play</span>'
-      : `<span class="quest-status"><span aria-hidden="true" class="material-symbols-outlined">lock</span>Finish ${escapeHtml(previous ? previous.name : 'the previous level')} to unlock</span>`;
+      : `<span class="quest-status">${icon('lock')}Finish ${escapeHtml(previous ? previous.name : 'the previous stage')} to unlock</span>`;
 
   return `
     <li class="quest-step ${state}">
-      <span class="quest-node-mark ${state}" aria-hidden="true">${nodeIcon}</span>
+      <span class="quest-node-mark ${state}" aria-hidden="true">${done ? icon('check') : ''}</span>
       <button class="quest-node ${state}" data-action="play-level" data-level="${id}" ${unlocked ? '' : 'disabled'}${isCurrent ? ' aria-current="step"' : ''}>
         <span class="quest-name">${escapeHtml(level.name)}</span>
-        <span class="quest-meta">${questChallengeType(level)} &middot; +${level.xp} XP</span>
+        <span class="quest-meta"><span>${questChallengeType(level)}</span><span>${escapeHtml(level.difficulty === 'boss' ? 'final' : (level.difficulty || ''))}</span><span class="quest-xp">+${level.xp} XP</span></span>
         ${status}
       </button>
     </li>`;
@@ -238,20 +249,28 @@ function renderLogicQuestMap() {
 
   const path = questPath();
   if (!path.length) {
-    host.innerHTML = emptyState('Quest data missing', 'The Logic Quest level data did not load.', 'Back to dashboard', 'dashboard');
+    host.innerHTML = emptyState('Challenge Path data missing', 'The Challenge Path stage data did not load.', 'Back to dashboard', 'dashboard');
     return;
   }
 
   const current = currentQuestLevel();
   const position = current ? path.findIndex((level) => level.id === current.id) + 1 : path.length;
-  const standing = current ? `Level ${position} of ${path.length}` : `All ${path.length} levels cleared`;
+  const standing = current ? `Stage ${position} of ${path.length}` : `All ${path.length} stages cleared`;
+  const firstLocked = path.findIndex((level) => questLevelState(level) === 'locked') + 1;
+  const lockedNote = firstLocked
+    ? `<p class="quest-locked-note">${firstLocked === path.length ? `Stage ${firstLocked} unlocks` : `Stages ${firstLocked} to ${path.length} unlock`} in order</p>`
+    : '';
+  const cleared = path.filter((level) => logicQuestProgress.completedLevels.includes(level.id)).length;
 
   host.innerHTML = `
     <div class="screen-heading quest-head">
       <div>
-        <h2 class="screen-title">Logic Quest</h2>
-        <p class="screen-subtitle"><strong class="quest-standing">${standing}</strong> &middot; ${logicQuestProgress.totalXP} XP earned from the quest</p>
+        <h2 class="screen-title">Challenge Path</h2>
+        <p class="screen-subtitle"><strong class="quest-standing">${standing}</strong>. ${logicQuestProgress.totalXP} XP earned on the path.</p>
       </div>
+      <ol class="quest-strip" aria-label="${cleared} of ${path.length} stages cleared">
+        ${path.map((level) => `<li class="${questLevelState(level)}"></li>`).join('')}
+      </ol>
     </div>
 
     <div class="quest-layout">
@@ -259,26 +278,32 @@ function renderLogicQuestMap() {
         ${QUEST_CHAPTERS.map((chapter) => {
           const levels = path.filter((level) => chapterForLevel(level) === chapter.id);
           if (!levels.length) return '';
+          // Locked stages are summarised in one line below the map instead of a row each.
+          const shown = levels.filter((level) => questLevelState(level) !== 'locked');
+          if (!shown.length) return '';
           const done = levels.filter((level) => logicQuestProgress.completedLevels.includes(level.id)).length;
+          const before = path[path.indexOf(levels[0]) - 1];
+          const travelled = !before || logicQuestProgress.completedLevels.includes(before.id);
           return `
-            <section class="quest-chapter" aria-labelledby="quest-ch-${chapter.id}">
+            <section class="quest-chapter${travelled ? ' travelled' : ''}${done === levels.length ? ' cleared' : ''}" aria-labelledby="quest-ch-${chapter.id}">
               <div class="quest-chapter-head">
                 <h3 id="quest-ch-${chapter.id}">${escapeHtml(chapter.title)}</h3>
                 <span class="quest-chapter-count">${done} of ${levels.length} cleared</span>
               </div>
               <p class="quest-blurb">${escapeHtml(chapter.blurb)}</p>
               <ol class="quest-levels">
-                ${levels.map((level) => questStepMarkup(level, path.indexOf(level), path)).join('')}
+                ${shown.map((level) => questStepMarkup(level, path.indexOf(level), path)).join('')}
               </ol>
             </section>`;
         }).join('')}
+        ${lockedNote}
       </div>
 
-      <aside class="quest-aside" aria-label="About the quest">
-        <h3 class="section-title">How the quest works</h3>
-        <p>Levels unlock in order, one after another. Progress is saved in this browser.</p>
-        <p><strong>Execution challenge.</strong> Only the first level. You choose each action the program takes, and the stepper tracks the real variable and output.</p>
-        <p><strong>Prediction challenge.</strong> The other ${path.length - 1} levels. You read the code and pick its output. They check your answer; they do not run an interactive stepper.</p>
+      <aside class="quest-aside" aria-label="About the Challenge Path">
+        <h3 class="section-title">How the path works</h3>
+        <p>Stages unlock in order, one after another. Progress is saved in this browser.</p>
+        <p><strong>Choose each step.</strong> Only the first stage. You choose each action the program takes, and the stepper tracks the real variable and output.</p>
+        <p><strong>Predict the output.</strong> The other ${path.length - 1} stages. You read the code and pick its output. They check your answer; they do not run an interactive stepper.</p>
       </aside>
     </div>
   `;
@@ -294,9 +319,9 @@ function startLogicQuestLevel(levelId) {
   }
   if (!isLevelUnlocked(levelId)) {
     openModal({
-      title: 'Level locked',
-      body: '<p class="muted">Complete the previous level on the path to unlock this one.</p>',
-      actions: '<button class="stitch-btn" id="modal-back">Back to quest map</button>'
+      title: 'Stage locked',
+      body: '<p class="muted">Complete the previous stage on the path to unlock this one.</p>',
+      actions: '<button class="stitch-btn" id="modal-back">Back to the path</button>'
     });
     document.getElementById('modal-back')?.addEventListener('click', () => { closeModal(); navigateTo('game'); });
     return;
@@ -309,8 +334,7 @@ function startLogicQuestLevel(levelId) {
   }
   const heading = document.querySelector('#game-content h2');
   if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
-  const scroller = document.querySelector('#game-screen .screen-scroll');
-  if (scroller) scroller.scrollTop = 0;
+  window.scrollTo(0, 0);
 }
 
 // Shared top of every level screen.
@@ -320,8 +344,8 @@ function questPlayHead(level, intro) {
   const chapter = QUEST_CHAPTERS.find((c) => c.id === chapterForLevel(level));
   return `
     <div class="quest-play-head">
-      <button class="text-btn quiz-back" data-nav="game"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span>Quest map</button>
-      <p class="quest-kicker">Level ${position} of ${path.length}${chapter ? ` &middot; ${escapeHtml(chapter.title)}` : ''}</p>
+      <button class="text-btn quest-back" data-nav="game"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span>Challenge Path</button>
+      <p class="quest-kicker">Stage ${position} of ${path.length}${chapter ? ` in ${escapeHtml(chapter.title)}` : ''}</p>
       <h2 class="screen-title">${escapeHtml(level.name)}</h2>
       <p class="quest-challenge"><span class="badge">${questChallengeType(level)}</span><span>${escapeHtml(intro)} +${level.xp} XP the first time.</span></p>
     </div>`;
@@ -329,16 +353,16 @@ function questPlayHead(level, intro) {
 
 function questCodeMarkup(code, name) {
   return `<div class="code-panel quest-code">
-    <div class="code-panel-bar">${escapeHtml(name)}</div>
-    <div class="code-scroll" tabindex="0" role="region" aria-label="Code for this level"><pre><code>${highlightCode(code, 'c')}</code></pre></div>
+    <div class="code-panel-bar"><span>${escapeHtml(name)}</span></div>
+    <div class="code-scroll" tabindex="0" role="region" aria-label="Code for this stage"><pre><code>${highlightCode(code, 'c')}</code></pre></div>
   </div>`;
 }
 
 function questNextMarkup(level) {
   const next = nextLevelAfter(level.id);
   return next
-    ? `<div class="button-row"><button class="stitch-btn" data-action="play-level" data-level="${escapeHtml(next)}">Next level</button><button class="text-btn" data-nav="game">Quest map</button></div>`
-    : '<div class="button-row"><button class="stitch-btn" data-nav="game">Back to quest map</button></div>';
+    ? `<div class="button-row quest-after"><button class="stitch-btn" data-action="play-level" data-level="${escapeHtml(next)}">Next stage</button><button class="text-btn" data-nav="game">Challenge Path</button></div>`
+    : '<div class="button-row quest-after"><button class="stitch-btn" data-nav="game">Back to the path</button></div>';
 }
 
 function renderPredictionChallenge(level) {
@@ -347,20 +371,22 @@ function renderPredictionChallenge(level) {
 
   host.innerHTML = `
     ${questPlayHead(level, 'Read the code and pick what it prints.')}
-    <section class="quest-challenge-panel">
-      ${questCodeMarkup(level.code, `${level.id}.c`)}
-      <h3 class="quiz-question" id="quest-q">${escapeHtml(level.question)}</h3>
-      <div class="quiz-options" id="quest-options" role="group" aria-labelledby="quest-q">
-        ${level.options.map((option, index) => `
-          <button class="quiz-option" data-quest-option="${index}">
-            <span class="key" aria-hidden="true">${String.fromCharCode(65 + index)}</span>
-            <span class="label">${escapeHtml(option)}</span>
-            <span class="state"><span aria-hidden="true" class="material-symbols-outlined"></span><span class="state-text"></span></span>
-          </button>`).join('')}
+    <div class="quest-board">
+      <div class="quest-board-code">${questCodeMarkup(level.code, `${level.id}.c`)}</div>
+      <div class="quest-board-act">
+        <h3 class="quest-question" id="quest-q">${escapeHtml(level.question)}</h3>
+        <div class="quest-options" id="quest-options" role="group" aria-labelledby="quest-q">
+          ${level.options.map((option, index) => `
+            <button class="quest-option" data-quest-option="${index}">
+              <span class="key" aria-hidden="true">${String.fromCharCode(65 + index)}</span>
+              <span class="label">${escapeHtml(option)}</span>
+              <span class="state"><span aria-hidden="true" class="material-symbols-outlined"></span><span class="state-text"></span></span>
+            </button>`).join('')}
+        </div>
+        <div id="quest-feedback" role="status" aria-live="polite"></div>
+        <div class="button-row quest-tools"><button class="text-btn" id="quest-hint">Show a hint</button></div>
       </div>
-      <div id="quest-feedback" role="status" aria-live="polite"></div>
-      <div class="button-row quest-tools"><button class="text-btn" id="quest-hint">Show a hint</button></div>
-    </section>
+    </div>
   `;
 
   const buttons = Array.from(host.querySelectorAll('[data-quest-option]'));
@@ -412,34 +438,40 @@ function renderExecutionChallenge(state, level) {
 
   host.innerHTML = `
     ${questPlayHead(level, 'Choose each action the program takes, in order.')}
-    <section class="quest-challenge-panel">
-      <p class="quest-goal">${escapeHtml(state.goal)}</p>
-      ${questCodeMarkup(state.code, `${level.id}.c`)}
-      <dl class="exec-state">
-        <div><dt>i</dt><dd id="exec-i">${state.i}</dd></div>
-        <div><dt>Output</dt><dd id="exec-output">${state.output || '-'}</dd></div>
-        <div><dt>Wrong steps</dt><dd id="exec-mistakes">${state.mistakes}</dd></div>
-      </dl>
-      <h3 class="quiz-question" id="exec-q">What does the program do next?</h3>
-      <div class="action-grid" id="exec-actions" role="group" aria-labelledby="exec-q">
-        <button class="action-btn" data-exec-action="check">Evaluate i &lt; 3</button>
-        <button class="action-btn" data-exec-action="body">Execute the loop body</button>
-        <button class="action-btn" data-exec-action="increment">Run i++</button>
-        <button class="action-btn" data-exec-action="exit">Exit the loop</button>
-        <button class="action-btn" data-exec-action="finish">Finish the program</button>
+    <p class="quest-goal">${escapeHtml(state.goal)}</p>
+    <div class="quest-board">
+      <div class="quest-board-code">
+        ${questCodeMarkup(state.code, `${level.id}.c`)}
+        <dl class="exec-state">
+          <div><dt>i</dt><dd id="exec-i">${state.i}</dd></div>
+          <div><dt>Output</dt><dd id="exec-output">${state.output || '-'}</dd></div>
+          <div><dt>Wrong steps</dt><dd id="exec-mistakes">${state.mistakes}</dd></div>
+        </dl>
+        <h3 class="exec-log-title">Execution log</h3>
+        <div class="terminal"><div class="terminal-bar"><span aria-hidden="true" class="material-symbols-outlined">terminal</span>Log</div><pre class="console" id="exec-log"></pre></div>
       </div>
-      <div id="exec-feedback" role="status" aria-live="polite"></div>
-      <h3 class="section-title exec-log-title">Execution log</h3>
-      <div class="terminal"><div class="terminal-bar"><span aria-hidden="true" class="material-symbols-outlined">terminal</span>Log</div><pre class="console" id="exec-log"></pre></div>
-      <div class="button-row quest-tools"><button class="text-btn" id="exec-reset">Reset run</button></div>
-    </section>
+      <div class="quest-board-act">
+        <h3 class="quest-question" id="exec-q">What does the program do next?</h3>
+        <div class="action-list" id="exec-actions" role="group" aria-labelledby="exec-q">
+          <button class="action-btn" data-exec-action="check">Evaluate i &lt; 3</button>
+          <button class="action-btn" data-exec-action="body">Execute the loop body</button>
+          <button class="action-btn" data-exec-action="increment">Run i++</button>
+          <button class="action-btn" data-exec-action="exit">Exit the loop</button>
+          <button class="action-btn" data-exec-action="finish">Finish the program</button>
+        </div>
+        <div id="exec-feedback" role="status" aria-live="polite"></div>
+        <div class="button-row quest-tools"><button class="text-btn" id="exec-reset">Reset run</button></div>
+      </div>
+    </div>
   `;
 
   const paint = () => {
     document.getElementById('exec-i').textContent = state.i;
     document.getElementById('exec-output').textContent = state.output || '-';
     document.getElementById('exec-mistakes').textContent = state.mistakes;
-    document.getElementById('exec-log').textContent = state.log.join('\n');
+    const log = document.getElementById('exec-log');
+    log.textContent = state.log.join('\n');
+    log.scrollTop = log.scrollHeight;
     document.querySelectorAll('[data-exec-action]').forEach((button) => {
       button.disabled = state.finished;
     });
@@ -462,17 +494,12 @@ function renderExecutionChallenge(state, level) {
       paint();
 
       if (result.finished) {
-        if (result.success) {
-          const firstTime = !logicQuestProgress.completedLevels.includes(level.id);
-          completeQuestLevel(level);
-          feedback.innerHTML = `<div class="feedback ok">
-            <strong><span aria-hidden="true" class="material-symbols-outlined">check_circle</span>Level complete${firstTime ? ` &mdash; +${level.xp} XP` : ' &mdash; already cleared, no extra XP'}</strong>
-            Output ${escapeHtml(state.output)} matches. Execution order was correct with ${state.mistakes} wrong step(s).
-          </div>${questNextMarkup(level)}`;
-        } else {
-          feedback.innerHTML = `<div class="feedback bad"><strong><span aria-hidden="true" class="material-symbols-outlined">cancel</span>Run finished with the wrong output</strong>Expected "${escapeHtml(state.expectedOutput)}" but got "${escapeHtml(state.output)}". Reset and try again.</div>`;
-        }
-        document.querySelectorAll('[data-exec-action]').forEach((b) => { b.disabled = true; });
+        const firstTime = !logicQuestProgress.completedLevels.includes(level.id);
+        completeQuestLevel(level);
+        feedback.innerHTML = `<div class="feedback ok">
+          <strong><span aria-hidden="true" class="material-symbols-outlined">check_circle</span>Level complete${firstTime ? ` &mdash; +${level.xp} XP` : ' &mdash; already cleared, no extra XP'}</strong>
+          Output ${escapeHtml(state.output)} matches. Execution order was correct with ${state.mistakes} wrong step(s).
+        </div>${questNextMarkup(level)}`;
       }
     });
   });

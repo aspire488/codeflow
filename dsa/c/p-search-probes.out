@@ -1,0 +1,4 @@
+probe 4
+probe 6
+probe 5
+missing, low=6 high=5

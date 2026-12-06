@@ -110,7 +110,14 @@ const TOPICS_DB = {
         explanation: "int is typically 4 bytes (32 bits) on modern systems."
       }
     ],
-    visualizationSteps: []
+    visualizationSteps: [
+      { variables: {}, output: "main() starts. This program declares no variables; it only asks the compiler for type sizes", line: 3, stdout: "" },
+      { variables: {}, output: "sizeof(int) is 4 on a typical 64-bit PC, so printf prints 4. Other systems can differ", line: 4, stdout: "Size of int: 4 bytes\n" },
+      { variables: {}, output: "sizeof(float) is 4 on a typical 64-bit PC, so printf prints 4. Other systems can differ", line: 5, stdout: "Size of int: 4 bytes\nSize of float: 4 bytes\n" },
+      { variables: {}, output: "sizeof(char) is 1 on a typical 64-bit PC, so printf prints 1. Other systems can differ", line: 6, stdout: "Size of int: 4 bytes\nSize of float: 4 bytes\nSize of char: 1 bytes\n" },
+      { variables: {}, output: "sizeof(double) is 8 on a typical 64-bit PC, so printf prints 8. Other systems can differ", line: 7, stdout: "Size of int: 4 bytes\nSize of float: 4 bytes\nSize of char: 1 bytes\nSize of double: 8 bytes\n" },
+      { variables: {}, output: "main returns 0 and the program ends", line: 9, stdout: "Size of int: 4 bytes\nSize of float: 4 bytes\nSize of char: 1 bytes\nSize of double: 8 bytes\n" }
+    ]
   },
 
   "operators": {
@@ -1610,16 +1617,23 @@ const TOPICS_DB = {
       }
     ],
     visualizationSteps: [
-      { variables: { arr: "[64,34,25,12,22]", i: "0", j: "0" }, output: "The original array is printed first. Pass 1: Compare 64>34, swap to [34,64,25,12,22]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { j: "1" }, output: "Compare 64>25, swap to [34,25,64,12,22]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { j: "2" }, output: "Compare 64>12, swap to [34,25,12,64,22]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { j: "3" }, output: "Compare 64>22, swap to [34,25,12,22,64]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { i: "1", j: "0" }, output: "Pass 2: Compare 34>25, swap to [25,34,12,22,64]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { j: "1" }, output: "Compare 34>12, swap to [25,12,34,22,64]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { j: "2" }, output: "Compare 34>22, swap to [25,12,22,34,64]", line: 6, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { arr: "[12,22,25,34,64]" }, output: "Array sorted after 4 passes", line: 13, stdout: "Original array: 64 34 25 12 22 " },
-      { variables: { arr: "[12,22,25,34,64]" }, output: "printf starts the sorted line", line: 27, stdout: "Original array: 64 34 25 12 22 \nSorted array: " },
-      { variables: { arr: "[12,22,25,34,64]" }, output: "The loop prints the sorted array: 12 22 25 34 64", line: 29, stdout: "Original array: 64 34 25 12 22 \nSorted array: 12 22 25 34 64 " }
+      { variables: { arr: "[64,34,25,12,22]", n: "5" }, output: "The array is created with five unsorted values and n is 5", line: 17, stdout: "" },
+      { variables: { arr: "[64,34,25,12,22]", n: "5" }, output: "printf prints the label", line: 20, stdout: "Original array: " },
+      { variables: { arr: "[64,34,25,12,22]", n: "5" }, output: "The loop prints the array in its original order", line: 22, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[64,34,25,12,22]", n: "5" }, output: "bubbleSort(arr, n) is called. It sorts the same array in place, so arr changes in main too", line: 25, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[34,64,25,12,22]", n: "5", i: "0", j: "0" }, output: "Pass 1: compare 64 and 34. 64 > 34, so they swap: [34,64,25,12,22]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[34,25,64,12,22]", n: "5", i: "0", j: "1" }, output: "Pass 1: compare 64 and 25. 64 > 25, so they swap: [34,25,64,12,22]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[34,25,12,64,22]", n: "5", i: "0", j: "2" }, output: "Pass 1: compare 64 and 12. 64 > 12, so they swap: [34,25,12,64,22]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[34,25,12,22,64]", n: "5", i: "0", j: "3" }, output: "Pass 1: compare 64 and 22. 64 > 22, so they swap: [34,25,12,22,64]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[25,34,12,22,64]", n: "5", i: "1", j: "0" }, output: "Pass 2: compare 34 and 25. 34 > 25, so they swap: [25,34,12,22,64]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[25,12,34,22,64]", n: "5", i: "1", j: "1" }, output: "Pass 2: compare 34 and 12. 34 > 12, so they swap: [25,12,34,22,64]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[25,12,22,34,64]", n: "5", i: "1", j: "2" }, output: "Pass 2: compare 34 and 22. 34 > 22, so they swap: [25,12,22,34,64]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[12,25,22,34,64]", n: "5", i: "2", j: "0" }, output: "Pass 3: compare 25 and 12. 25 > 12, so they swap: [12,25,22,34,64]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[12,22,25,34,64]", n: "5", i: "2", j: "1" }, output: "Pass 3: compare 25 and 22. 25 > 22, so they swap: [12,22,25,34,64]", line: 10, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[12,22,25,34,64]", n: "5", i: "3", j: "0" }, output: "Pass 4: compare 12 and 22. 12 > 22 is false, so nothing swaps", line: 6, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[12,22,25,34,64]", n: "5" }, output: "Control returns to main with the array sorted", line: 25, stdout: "Original array: 64 34 25 12 22 " },
+      { variables: { arr: "[12,22,25,34,64]", n: "5" }, output: "printf starts the sorted line", line: 27, stdout: "Original array: 64 34 25 12 22 \nSorted array: " },
+      { variables: { arr: "[12,22,25,34,64]", n: "5" }, output: "The loop prints the sorted array: 12 22 25 34 64", line: 29, stdout: "Original array: 64 34 25 12 22 \nSorted array: 12 22 25 34 64 " }
     ]
   },
 
@@ -1828,7 +1842,7 @@ const TOPICS_DB = {
     quiz: [
       {
         question: "Why use pointers for swap?",
-        options: ["Faster", "Memory efficient", "Modify original variables", "All of above"],
+        options: ["Faster", "Memory efficient", "Modify original variables", "To make copies of the values"],
         correct: 2,
         explanation: "Pointers allow function to modify original variables passed by address"
       }
@@ -1906,12 +1920,18 @@ const TOPICS_DB = {
       }
     ],
     visualizationSteps: [
-      { variables: {}, output: "struct Student defined with name, roll_no, marks, grade", line: 4, stdout: "" },
-      { variables: {}, output: "Array students[3] created", line: 12, stdout: "" },
-      { variables: { "students[0].name": "'John'", "students[0].roll_no": "101", "students[0].marks": "85.5" }, output: "First student data assigned (John, 101, 85.5)", line: 22, stdout: "Enter details for student 1:\nName: Roll No: Marks: " },
-      { variables: { "students[0].grade": "'B'" }, output: "Grade 'B' assigned (marks >= 80)", line: 26, stdout: "Enter details for student 1:\nName: Roll No: Marks: " },
-      { variables: { "students[1].name": "'Alice'", "students[1].roll_no": "102", "students[1].marks": "92.0" }, output: "Second student data assigned (Mary, 102, 92)", line: 22, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: " },
-      { variables: { "students[1].grade": "'A'" }, output: "Grade 'A' assigned (marks >= 90) (The walkthrough stops here; the rest of the program is not stepped through.)", line: 25, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: " }
+      { variables: {}, output: "An array of three Student records is created; nothing is filled in yet", line: 12, stdout: "" },
+      { variables: { i: "0", "students[0].name": "'Alice'", "students[0].roll_no": "1", "students[0].marks": "90.5" }, output: "Student 1: the three scanf calls store Alice, 1 and 90.5", line: 22, stdout: "Enter details for student 1:\nName: Roll No: Marks: " },
+      { variables: { i: "0", "students[0].name": "'Alice'", "students[0].roll_no": "1", "students[0].marks": "90.5", "students[0].grade": "'A'" }, output: "Grade 'A' is assigned because marks >= 90", line: 25, stdout: "Enter details for student 1:\nName: Roll No: Marks: " },
+      { variables: { i: "1", "students[1].name": "'Bob'", "students[1].roll_no": "2", "students[1].marks": "80" }, output: "Student 2: the three scanf calls store Bob, 2 and 80", line: 22, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: " },
+      { variables: { i: "1", "students[1].name": "'Bob'", "students[1].roll_no": "2", "students[1].marks": "80", "students[1].grade": "'B'" }, output: "Grade 'B' is assigned because marks >= 80", line: 26, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: " },
+      { variables: { i: "2", "students[2].name": "'Carol'", "students[2].roll_no": "3", "students[2].marks": "72.25" }, output: "Student 3: the three scanf calls store Carol, 3 and 72.25", line: 22, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: " },
+      { variables: { i: "2", "students[2].name": "'Carol'", "students[2].roll_no": "3", "students[2].marks": "72.25", "students[2].grade": "'C'" }, output: "Grade 'C' is assigned because marks >= 70", line: 27, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: " },
+      { variables: {}, output: "The input loop is finished. The details heading is printed after a blank line", line: 32, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: \nStudent Details:\n" },
+      { variables: { i: "0" }, output: "Row 1 is printed from students[0]", line: 34, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: \nStudent Details:\nName: Alice, Roll: 1, Marks: 90.50, Grade: A\n" },
+      { variables: { i: "1" }, output: "Row 2 is printed from students[1]", line: 34, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: \nStudent Details:\nName: Alice, Roll: 1, Marks: 90.50, Grade: A\nName: Bob, Roll: 2, Marks: 80.00, Grade: B\n" },
+      { variables: { i: "2" }, output: "Row 3 is printed from students[2]", line: 34, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: \nStudent Details:\nName: Alice, Roll: 1, Marks: 90.50, Grade: A\nName: Bob, Roll: 2, Marks: 80.00, Grade: B\nName: Carol, Roll: 3, Marks: 72.25, Grade: C\n" },
+      { variables: {}, output: "main returns 0 and the program ends", line: 39, stdout: "Enter details for student 1:\nName: Roll No: Marks: Enter details for student 2:\nName: Roll No: Marks: Enter details for student 3:\nName: Roll No: Marks: \nStudent Details:\nName: Alice, Roll: 1, Marks: 90.50, Grade: A\nName: Bob, Roll: 2, Marks: 80.00, Grade: B\nName: Carol, Roll: 3, Marks: 72.25, Grade: C\n" }
     ]
   },
 
@@ -1980,12 +2000,20 @@ const TOPICS_DB = {
       }
     ],
     visualizationSteps: [
-      { variables: { rows: "3", i: "1", j: "1" }, output: "The heading is printed. Row 1: print 1 star", line: 10, stdout: "Right Triangle:\n* " },
-      { variables: { i: "2", j: "1" }, output: "Row 2: print star 1 (the newline ended row 1)", line: 10, stdout: "Right Triangle:\n* \n* " },
-      { variables: { i: "2", j: "2" }, output: "Row 2: print star 2", line: 10, stdout: "Right Triangle:\n* \n* * " },
-      { variables: { i: "3", j: "1" }, output: "Row 3: print star 1 (the newline ended row 2)", line: 10, stdout: "Right Triangle:\n* \n* * \n* " },
-      { variables: { i: "3", j: "2" }, output: "Row 3: print star 2", line: 10, stdout: "Right Triangle:\n* \n* * \n* * " },
-      { variables: { i: "3", j: "3" }, output: "Row 3: print star 3 (The walkthrough stops here; the rest of the program is not stepped through.)", line: 10, stdout: "Right Triangle:\n* \n* * \n* * * " }
+      { variables: { rows: "5" }, output: "rows is set to 5", line: 4, stdout: "" },
+      { variables: { rows: "5" }, output: "The first heading is printed", line: 7, stdout: "Right Triangle:\n" },
+      { variables: { rows: "5", i: "1" }, output: "Row 1: the inner loop printed 1 star, then the newline ends the row", line: 12, stdout: "Right Triangle:\n* \n" },
+      { variables: { rows: "5", i: "2" }, output: "Row 2: the inner loop printed 2 stars, then the newline ends the row", line: 12, stdout: "Right Triangle:\n* \n* * \n" },
+      { variables: { rows: "5", i: "3" }, output: "Row 3: the inner loop printed 3 stars, then the newline ends the row", line: 12, stdout: "Right Triangle:\n* \n* * \n* * * \n" },
+      { variables: { rows: "5", i: "4" }, output: "Row 4: the inner loop printed 4 stars, then the newline ends the row", line: 12, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n" },
+      { variables: { rows: "5", i: "5" }, output: "Row 5: the inner loop printed 5 stars, then the newline ends the row", line: 12, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n" },
+      { variables: { rows: "5" }, output: "A blank line and the second heading are printed", line: 15, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n" },
+      { variables: { rows: "5", i: "5" }, output: "Row 1: the inner loop printed 5 stars, then the newline ends the row", line: 20, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n* * * * * \n" },
+      { variables: { rows: "5", i: "4" }, output: "Row 2: the inner loop printed 4 stars, then the newline ends the row", line: 20, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n* * * * * \n* * * * \n" },
+      { variables: { rows: "5", i: "3" }, output: "Row 3: the inner loop printed 3 stars, then the newline ends the row", line: 20, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n* * * * * \n* * * * \n* * * \n" },
+      { variables: { rows: "5", i: "2" }, output: "Row 4: the inner loop printed 2 stars, then the newline ends the row", line: 20, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n* * * * * \n* * * * \n* * * \n* * \n" },
+      { variables: { rows: "5", i: "1" }, output: "Row 5: the inner loop printed 1 star, then the newline ends the row", line: 20, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n* * * * * \n* * * * \n* * * \n* * \n* \n" },
+      { variables: { rows: "5" }, output: "main returns 0 and the program ends", line: 23, stdout: "Right Triangle:\n* \n* * \n* * * \n* * * * \n* * * * * \n\nInverted Right Triangle:\n* * * * * \n* * * * \n* * * \n* * \n* \n" }
     ]
   },
 

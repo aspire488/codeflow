@@ -1,0 +1,14 @@
+push    ok        [1]  isEmpty=0 isFull=0
+push    ok        [1 2]  isEmpty=0 isFull=1
+push    OVERFLOW  [1 2]  isEmpty=0 isFull=1
+pop     ok        [1]  isEmpty=0 isFull=0
+pop     ok        []  isEmpty=1 isFull=0
+pop     UNDERFLOW []  isEmpty=1 isFull=0
+pop     UNDERFLOW []  isEmpty=1 isFull=0
+peek    UNDERFLOW []  isEmpty=1 isFull=0
+Result: stack: (empty) | overflow: 1 | underflow: 3
+--- a stack that is never overfilled ---
+push    ok        [7]  isEmpty=0 isFull=0
+peek    ok        [7]  isEmpty=0 isFull=0
+pop     ok        []  isEmpty=1 isFull=0
+Result: stack: (empty) | overflow: 0 | underflow: 0

@@ -1,0 +1,13 @@
+start      [_ _ _ _ _ _]  top1=-1 top2=6
+push1 x3   [10 20 30 _ _ _]  top1=2 top2=6
+push2 x2   [10 20 30 _ 80 90]  top1=2 top2=4
+push1 40   [10 20 30 40 80 90]  top1=3 top2=4
+push2 70 accepted: no
+pop1 returned 40
+push2 70 accepted: yes
+push2 70   [10 20 30 70 80 90]  top1=2 top2=3
+pop2 returned 70
+pop2 returned 80
+pop2 returned 90
+pop2 on empty stack 2 accepted: no
+end        [10 20 30 _ _ _]  top1=2 top2=6

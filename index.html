@@ -3,51 +3,58 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <meta name="description" content="CodeFlow - Visualize, Practice and Master C, HTML, CSS and JavaScript"/>
-    <meta name="theme-color" content="#10141a"/>
+    <meta name="description" content="Learn C, HTML, CSS, JavaScript and data structures by stepping through real code one line at a time."/>
+    <meta name="theme-color" content="#0f1220"/>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
     <meta name="apple-mobile-web-app-title" content="CodeFlow"/>
-    <title>CodeFlow - Visualize &bull; Practice &bull; Master</title>
+    <title>CodeFlow</title>
     <link rel="manifest" href="manifest.json"/>
     <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png"/>
     <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+    <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin/>
     <script src="src/core/theme.js"></script>
     <link rel="stylesheet" href="styles.css"/>
+    <link rel="stylesheet" href="css/home.css"/>
+    <link rel="stylesheet" href="css/learn.css"/>
+    <link rel="stylesheet" href="css/studio.css"/>
+    <link rel="stylesheet" href="css/dsa.css"/>
 </head>
 <body>
+    <a class="skip-link" id="skip-link" href="#screen-container">Skip to content</a>
     <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
     <div id="app-root" class="app-shell">
         <aside id="sidebar" class="stitch-sidebar app-sidebar" aria-label="Primary navigation">
-            <div class="sidebar-brand"><span aria-hidden="true" class="material-symbols-outlined">terminal</span><span>CodeFlow</span></div>
-            <nav class="sidebar-nav">
+            <div class="sidebar-brand"><span aria-hidden="true" class="marker-glyph"></span><span>CodeFlow</span></div>
+            <nav class="sidebar-nav" id="sidebar-nav" aria-label="Screens">
+                <span class="nav-marker" id="nav-marker" aria-hidden="true" hidden></span>
                 <p class="nav-label">Learn</p>
                 <button class="nav-item" data-nav="dashboard"><span aria-hidden="true" class="material-symbols-outlined">home</span><span>Dashboard</span></button>
-                <button class="nav-item" data-nav="topics"><span aria-hidden="true" class="material-symbols-outlined">explore</span><span>Explore topics</span></button>
-                <button class="nav-item" data-nav="lesson" title="Opens your next incomplete lesson"><span aria-hidden="true" class="material-symbols-outlined">menu_book</span><span>Lessons</span></button>
+                <button class="nav-item" data-nav="topics"><span aria-hidden="true" class="material-symbols-outlined">list</span><span>Topics</span></button>
+                <button class="nav-item" data-nav="progress"><span aria-hidden="true" class="material-symbols-outlined">grid_view</span><span>Progress</span></button>
 
                 <p class="nav-label">Practice</p>
-                <button class="nav-item" data-nav="quiz"><span aria-hidden="true" class="material-symbols-outlined">quiz</span><span>Quiz center</span></button>
-                <button class="nav-item" data-nav="predict"><span aria-hidden="true" class="material-symbols-outlined">psychology</span><span>Output prediction</span></button>
-                <button class="nav-item" data-nav="practice"><span aria-hidden="true" class="material-symbols-outlined">auto_awesome</span><span>Adaptive practice</span></button>
+                <button class="nav-item" data-nav="quiz"><span aria-hidden="true" class="material-symbols-outlined">quiz</span><span>Quizzes</span></button>
+                <button class="nav-item" data-nav="predict"><span aria-hidden="true" class="material-symbols-outlined">keyboard</span><span>Predict the Output</span></button>
+                <button class="nav-item" data-nav="practice"><span aria-hidden="true" class="material-symbols-outlined">replay</span><span>Review Mistakes</span></button>
+                <button class="nav-item" data-nav="game"><span aria-hidden="true" class="material-symbols-outlined">flag</span><span>Challenge Path</span></button>
 
-                <p class="nav-label">Studio</p>
-                <button class="nav-item" data-nav="visualize"><span aria-hidden="true" class="material-symbols-outlined">terminal</span><span>Visualizer</span></button>
-                <button class="nav-item" data-nav="game"><span aria-hidden="true" class="material-symbols-outlined">sports_esports</span><span>Logic Quest</span></button>
-                <button class="nav-item" data-nav="logic"><span aria-hidden="true" class="material-symbols-outlined">analytics</span><span>Logic Analyzer</span></button>
+                <p class="nav-label">Tools</p>
+                <button class="nav-item" data-nav="visualize"><span aria-hidden="true" class="material-symbols-outlined">terminal</span><span>C Visualizer</span></button>
+                <button class="nav-item" data-nav="lab"><span aria-hidden="true" class="material-symbols-outlined">account_tree</span><span>DSA Visualizer</span></button>
+                <button class="nav-item" data-nav="logic"><span aria-hidden="true" class="material-symbols-outlined">schema</span><span>Code Structure</span></button>
 
-                <p class="nav-label">Support</p>
-                <button class="nav-item" data-nav="chatbot"><span aria-hidden="true" class="material-symbols-outlined">forum</span><span>Study assistant</span></button>
-                <button class="nav-item" data-nav="progress"><span aria-hidden="true" class="material-symbols-outlined">insights</span><span>Progress</span></button>
+                <p class="nav-label">Help</p>
+                <button class="nav-item" data-nav="chatbot"><span aria-hidden="true" class="material-symbols-outlined">forum</span><span>Study Assistant</span></button>
             </nav>
             <div class="sidebar-progress">
                 <div class="row-between">
-                    <span class="sidebar-label">Course progress</span>
-                    <span class="sidebar-value" id="sidebar-progress-value">0%</span>
+                    <span class="sidebar-label">Topics done</span>
+                    <span class="sidebar-value" id="sidebar-progress-value">0 of 0</span>
                 </div>
-                <div class="progress-bar"><div class="progress-fill" id="sidebar-progress-fill" style="width:0%"></div></div>
-                <div class="sidebar-sub" id="sidebar-progress-text">0 topics completed</div>
-                <div class="sidebar-sub" id="sidebar-level">Level 1</div>
+                <div class="progress-bar" id="sidebar-progress-bar"><div class="progress-fill" id="sidebar-progress-fill" style="width:0%"></div></div>
+                <p class="sidebar-sub" id="sidebar-progress-text">Finish a lesson and it is counted here</p>
             </div>
         </aside>
 
@@ -57,17 +64,17 @@
                     <button class="icon-button mobile-only" id="mobile-menu-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
                         <span aria-hidden="true" class="material-symbols-outlined">menu</span>
                     </button>
-                    <span class="brand"><span aria-hidden="true" class="material-symbols-outlined">terminal</span>CodeFlow</span>
-                    <h1 class="page-title" id="page-title">Dashboard</h1>
+                    <span class="brand"><span aria-hidden="true" class="marker-glyph"></span>CodeFlow</span>
+                    <p class="page-title" id="page-title">Dashboard</p>
                 </div>
                 <div class="row">
                     <button class="icon-button" id="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode"><span aria-hidden="true" class="material-symbols-outlined">light_mode</span></button>
-                    <span class="xp-chip" id="xp-chip">0 XP</span>
+                    <span class="xp-chip" id="xp-chip" title="XP: 10 per lesson, 20 per first quiz pass, 5 per prediction" hidden>0 XP</span>
                     <button class="icon-button" id="help-btn" aria-label="Keyboard help"><span aria-hidden="true" class="material-symbols-outlined">help</span></button>
                 </div>
             </header>
 
-            <main id="screen-container" class="screen-container">
+            <main id="screen-container" class="screen-container" tabindex="-1">
                 <section id="dashboard-screen" class="screen"><div class="screen-scroll"><div class="screen-inner" id="dashboard-content"></div></div></section>
                 <section id="topics-screen" class="screen"><div class="screen-scroll"><div class="screen-inner" id="topics-content"></div></div></section>
                 <section id="lesson-screen" class="screen"><div class="screen-scroll"><div class="screen-inner" id="lesson-content"></div></div></section>
@@ -79,9 +86,10 @@
                         <div class="screen-inner">
                             <div class="screen-heading viz-heading">
                                 <div>
-                                    <h2 class="screen-title">Execution Visualizer</h2>
-                                    <p class="screen-subtitle">Step through authored walkthroughs of each example, plus computed traces for simple loops and factorial recursion.</p>
+                                    <h2 class="screen-title">C Visualizer</h2>
+                                    <p class="screen-subtitle">Step through a C program one line at a time. Each view says whether it is an authored walkthrough or a computed trace</p>
                                 </div>
+                                <a class="text-btn viz-lab-link" href="#lab"><span aria-hidden="true" class="material-symbols-outlined">account_tree</span>Data structures are in the DSA Visualizer</a>
                             </div>
                             <div class="viz-toolbar">
                                 <div class="viz-tabs" id="viz-tabs" aria-label="Visualization modes">
@@ -105,11 +113,10 @@
                         <div class="screen-inner">
                             <div class="screen-heading">
                                 <div>
-                                    <h2 class="screen-title">Logic Analyzer</h2>
-                                    <p class="screen-subtitle">See how C, JavaScript, HTML or CSS code is structured.</p>
+                                    <h2 class="screen-title">Code Structure</h2>
+                                    <p class="screen-subtitle">See how C, JavaScript, HTML or CSS code is structured. This is static analysis, not a compiler: it does not check for bugs, so a result here is not a sign that your code is correct.</p>
                                 </div>
                             </div>
-                            <p class="notice"><span aria-hidden="true" class="material-symbols-outlined">info</span><span><strong>Static analysis, not a compiler.</strong> It explains structure and does not check for bugs, so a result here is not a sign that your code is correct.</span></p>
                             <div class="analyzer-grid">
                                 <section class="analyzer-pane" aria-labelledby="analyzer-input-title">
                                     <div class="pane-head">
@@ -125,17 +132,17 @@
                                         </div>
                                     </div>
                                     <label class="sr-only" for="analyzer-code">Code to analyze</label>
-                                    <textarea id="analyzer-code" class="code-textarea" spellcheck="false" maxlength="10000" aria-describedby="analyzer-limit" placeholder="Paste your code here..."></textarea>
+                                    <textarea id="analyzer-code" class="code-textarea" spellcheck="false" aria-describedby="analyzer-limit" placeholder="Paste code here"></textarea>
                                     <div class="pane-foot">
                                         <p class="faint" id="analyzer-limit"><span id="analyzer-count">0</span> of 10,000 characters</p>
                                         <div class="button-row">
-                                            <span class="faint analyzer-hint">Ctrl / Cmd + Enter</span>
-                                            <button class="stitch-btn" id="analyze-btn">Analyze code</button>
+                                            <span class="faint analyzer-hint"><kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>Enter</kbd></span>
+                                            <button class="stitch-btn" id="analyze-btn">Show structure</button>
                                         </div>
                                     </div>
                                 </section>
                                 <section class="analyzer-pane" aria-labelledby="analyzer-output-title">
-                                    <div class="pane-head"><h3 id="analyzer-output-title" class="pane-title">Structure</h3></div>
+                                    <div class="pane-head"><h3 id="analyzer-output-title" class="pane-title">Detected structure</h3></div>
                                     <div id="analyzer-results" aria-live="polite"></div>
                                 </section>
                             </div>
@@ -146,14 +153,14 @@
                 <section id="chatbot-screen" class="screen">
                     <div class="chat-shell">
                         <div class="chat-head">
-                            <h2 class="screen-title chat-title">Study assistant</h2>
-                            <p class="chat-sub"><strong>Rule-based, not an LLM.</strong> It answers from a fixed C, HTML, CSS and JavaScript knowledge base, so it can be wrong or have no answer.</p>
+                            <h2 class="screen-title chat-title">Study Assistant</h2>
+                            <p class="chat-sub">Answers come from a fixed C, HTML, CSS and JavaScript knowledge base, not an AI model, so it can be wrong or have no answer.</p>
                         </div>
                         <div class="chat-log" id="chat-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
                         <div class="suggestions" id="chat-suggestions" aria-label="Suggested questions"></div>
                         <div class="chat-composer">
                             <div class="chat-field">
-                                <input type="text" id="chat-input" class="input" autocomplete="off" maxlength="500" placeholder="Ask about pointers, flexbox, let vs var..." aria-label="Chat message" aria-describedby="chat-count"/>
+                                <input type="text" id="chat-input" class="input" autocomplete="off" enterkeyhint="send" maxlength="500" placeholder="Ask about pointers, flexbox or let and var" aria-label="Chat message" aria-describedby="chat-count"/>
                                 <span class="chat-count faint" id="chat-count">0 / 500</span>
                             </div>
                             <button class="stitch-btn chat-send" id="chat-send" aria-label="Send message"><span aria-hidden="true" class="material-symbols-outlined">send</span></button>
@@ -163,6 +170,7 @@
 
                 <section id="practice-screen" class="screen"><div class="screen-scroll"><div class="screen-inner" id="practice-content"></div></div></section>
                 <section id="progress-screen" class="screen"><div class="screen-scroll"><div class="screen-inner" id="progress-content"></div></div></section>
+                <section id="lab-screen" class="screen"><div class="screen-scroll"><div class="screen-inner" id="lab-content"></div></div></section>
             </main>
         </div>
     </div>
@@ -186,6 +194,21 @@
     <script src="data/outputPredictionDB.js"></script>
     <script src="data/knowledgeBase.js"></script>
     <script src="data/logicQuestDB.js"></script>
+    <!-- DSA track: registry, compiled C sources, then one file per module -->
+    <script src="data/dsa/registry.js"></script>
+    <script src="data/dsa/code.generated.js"></script>
+    <script src="data/dsa/m01-foundations.js"></script>
+    <script src="data/dsa/m02-arrays.js"></script>
+    <script src="data/dsa/m03-linked-lists.js"></script>
+    <script src="data/dsa/m04-stacks.js"></script>
+    <script src="data/dsa/m05-queues.js"></script>
+    <script src="data/dsa/m06-trees.js"></script>
+    <script src="data/dsa/m07-graphs.js"></script>
+    <script src="data/dsa/m08-searching.js"></script>
+    <script src="data/dsa/m09-sorting.js"></script>
+    <script src="data/dsa/m10-hashing.js"></script>
+    <script src="data/dsa/m11-design.js"></script>
+    <script src="data/dsa/practice.js"></script>
     <!-- Phase 2: utilities -->
     <script src="src/core/syntaxHighlighter.js"></script>
     <!-- Phase 3: engines -->
@@ -195,12 +218,25 @@
     <script src="src/engines/logicQuestEngine.js"></script>
     <script src="src/engines/adaptivePracticeEngine.js"></script>
     <script src="src/engines/quizEngine.js"></script>
+    <!-- DSA engines: real algorithms that emit their own steps -->
+    <script src="src/dsa/core.js"></script>
+    <script src="src/dsa/arrays.js"></script>
+    <script src="src/dsa/lists.js"></script>
+    <script src="src/dsa/linear.js"></script>
+    <script src="src/dsa/trees.js"></script>
+    <script src="src/dsa/graphs.js"></script>
+    <script src="src/dsa/sorting.js"></script>
+    <script src="src/dsa/hashing.js"></script>
+    <script src="src/dsa/design.js"></script>
     <!-- Phase 4: screen renderers -->
     <script src="src/ui/dashboardRenderer.js"></script>
+    <script src="src/ui/dsaLesson.js"></script>
     <script src="src/ui/lessonRenderer.js"></script>
     <script src="src/ui/quizRenderer.js"></script>
     <script src="src/ui/chatbotRenderer.js"></script>
     <script src="src/ui/logicRenderer.js"></script>
+    <script src="src/ui/dsaViews.js"></script>
+    <script src="src/ui/dsaLabRenderer.js"></script>
     <!-- Phase 5: router + bootstrap (must be last) -->
     <script src="src/core/router.js"></script>
     <script src="src/core/app.js"></script>

@@ -78,122 +78,133 @@ function braceDepths(masked) {
   });
 }
 
-function analyzeCLike(code) {
-  const lines = code.split('\n');
-  const masked = maskCSource(code).split('\n');
-  const depths = braceDepths(masked);
-  const nodes = [];
-  let nodeId = 0;
-  let depth = 0;
-  
-  const addNode = (type, label, detail = '') => {
-    nodes.push({ id: nodeId++, type, label, detail, depth });
+// Statements of masked C source, split on { } ; outside parentheses. Preprocessor lines are dropped
+// and "= { ... }" initialisers stay inside their statement. Each statement keeps the original text
+// (same length as the masked text, so suffixes line up), its brace depth and the character that ended it.
+function splitCStatements(code, masked) {
+  const out = [];
+  let start = 0, depth = 0, parens = 0;
+  const flush = (end, term) => {
+    const m = masked.slice(start, end), o = code.slice(start, end);
+    const lead = m.length - m.trimStart().length, text = m.trim();
+    if (text) out.push({ text: text.replace(/\s/g, ' '), orig: o.slice(lead, lead + text.length).replace(/\s/g, ' '), depth, term });
+    start = end + 1;
   };
-  
-  addNode('start', 'Program Start', 'Entry point');
-  
-  let inFunction = false;
-  let functionName = '';
-  let braceCount = 0;
-  let inLoop = false;
-  let loopType = '';
-  let inCondition = false;
-  let conditionType = '';
-  
-  for (let i = 0; i < lines.length; i++) {
-    const original = lines[i].trim();
-    const line = (masked[i] || '').trim();
-    if (!line) continue;
-    depth = depths[i];
-    
-    if (line.match(/^(int|void|char|float|double|long|short)\s+\w+\s*\(/)) {
-      const match = line.match(/^(int|void|char|float|double|long|short)\s+(\w+)/);
-      functionName = match ? match[2] : 'function';
-      inFunction = true;
-      addNode('function', `Function: ${functionName}`, 'Declaration');
-      continue;
-    }
-    
-    if (/^(\}\s*)?for\s*\(/.test(line)) {
-      inLoop = true;
-      loopType = 'for';
-      addNode('loop-start', 'For Loop', 'Iteration start');
-      continue;
-    }
-    
-    if (/^(\}\s*)?while\s*\(/.test(line)) {
-      inLoop = true;
-      loopType = 'while';
-      addNode('loop-start', 'While Loop', 'Condition check');
-      continue;
-    }
-    
-    if (/^(\}\s*)?else\s+if\b/.test(line)) {
-      addNode('condition', 'Else If', 'Alternative branch');
-      continue;
-    }
-    
-    if (/^(\}\s*)?if\s*\(/.test(line)) {
-      inCondition = true;
-      conditionType = 'if';
-      addNode('condition', 'If Statement', 'Branch check');
-      continue;
-    }
-    
-    if (/^(\}\s*)?else\b/.test(line)) {
-      addNode('condition', 'Else', 'Default branch');
-      continue;
-    }
-    
-    if (/\bprintf\s*\(/.test(line)) {
-      const match = original.match(/printf\s*\(\s*"([^"]*)"/);
-      const content = match ? match[1] : 'output';
-      addNode('output', 'printf', clip(content, 30));
-      continue;
-    }
-    
-    if (/\bscanf\s*\(/.test(line)) {
-      addNode('input', 'scanf', 'User input');
-      continue;
-    }
-    
-    if (/\breturn\b/.test(line)) {
-      const match = original.match(/return\s*([^;]+)/);
-      const value = match ? match[1].trim() : '';
-      addNode('return', 'Return', value || 'value');
-      continue;
-    }
-    
-    if (line.includes('=') && !line.includes('==') && !line.includes('!=') && !line.includes('<=') && !line.includes('>=')) {
-      const match = original.match(/(\w+)\s*=\s*([^;]+)/);
-      if (match) {
-        addNode('assignment', `${match[1]} =`, clip(match[2].trim(), 20));
+  for (let i = 0; i < masked.length; i++) {
+    const ch = masked[i];
+    if (ch === '#' && /^[ \t]*$/.test(masked.slice(masked.lastIndexOf('\n', i - 1) + 1, i))) {
+      while (i < masked.length && !(masked[i] === '\n' && masked[i - 1] !== '\\')) i++;
+      start = i + 1;
+    } else if (ch === '(') parens++;
+    else if (ch === ')') parens = Math.max(0, parens - 1);
+    else if (ch === ';' && parens === 0) flush(i, ';');
+    else if (ch === '{' && /=\s*$/.test(masked.slice(start, i))) {
+      for (let level = 0; i < masked.length; i++) {
+        if (masked[i] === '{') level++;
+        else if (masked[i] === '}' && --level === 0) break;
       }
-      continue;
-    }
-    
-    braceCount += (line.match(/{/g) || []).length;
-    braceCount -= (line.match(/}/g) || []).length;
-    
-    if (braceCount === 0 && inFunction) {
-      inFunction = false;
-      inLoop = false;
-      inCondition = false;
-    }
+    } else if (ch === '{') { flush(i, '{'); depth++; parens = 0; }
+    else if (ch === '}') { flush(i, '}'); depth = Math.max(0, depth - 1); parens = 0; }
   }
-  
-  if (nodes.length === 1) {
-    addNode('operation', 'Operations', 'Code operations');
+  flush(masked.length, '');
+  return out;
+}
+
+const C_KEYWORDS = /^(if|for|while|switch|else|do|return|sizeof|case|default|break|continue|goto)$/;
+
+// Text after the parenthesis that closes the first one in `text`.
+function afterParens(text) {
+  let level = 0;
+  for (let i = text.indexOf('('); i >= 0 && i < text.length; i++) {
+    if (text[i] === '(') level++;
+    else if (text[i] === ')' && --level === 0) return text.slice(i + 1).trim();
   }
-  
-  depth = 0;
-  addNode('end', 'Program End', 'Termination');
-  
-  return {
-    language: 'c',
-    nodes,
-    connections: generateConnections(nodes)
+  return '';
+}
+
+// Does the text contain anything that reads as C? Prose and random words do not.
+function looksLikeC(masked) {
+  return [
+    /^[ \t]*#\s*(include|define|ifn?def|if|endif|pragma)\b/m,
+    /\b(if|for|while|switch)\s*\(/,
+    /\b(printf|scanf|puts|gets|getchar|putchar|malloc|free|sizeof|strlen|strcpy|strcmp|fgets)\s*\(/,
+    /\b(do|else)\s*\{/,
+    /\b(int|char|float|double|long|short|unsigned|signed|void|struct|enum|static|const|size_t|bool)\b[\s*]+\w+\s*(=|;|\(|\[|,)/,
+    /\breturn\b[^.;]*;/,
+    /[\w\])]\s*(?:<<|>>|[-+*\/%&|^])?=(?!=)\s*[\w(\-"'&*]/,
+    /\b\w+(\+\+|--)\s*;/,
+    /\b\w+\s*\([^()]*\)\s*;/
+  ].some((re) => re.test(masked));
+}
+
+const NOT_C_MESSAGE = 'This does not look like C code, so there is no structure to show. Paste C source (functions, loops, conditions, printf calls), or pick another language.';
+
+function analyzeCLike(code) {
+  const masked = maskCSource(code);
+  if (!looksLikeC(masked)) {
+    return { language: 'c', notCode: true, message: NOT_C_MESSAGE, nodes: [], connections: [] };
+  }
+  const nodes = [];
+  const doBlocks = []; // depths of open "do {" blocks, so "} while (x);" is told apart from a while loop
+  const addNode = (type, label, detail, depth) => nodes.push({ id: nodes.length, type, label, detail: detail || '', depth });
+  addNode('start', 'Program Start', 'Entry point', 0);
+
+  // `text` is the masked statement, `orig` the same span of the source (string contents intact).
+  const handle = (text, orig, depth, term) => {
+    const again = (rest) => { if (rest) handle(rest, orig.slice(orig.length - rest.length), depth + 1, term); };
+    let m;
+    if ((m = text.match(/^(case\b[^:]*|default)\s*:(?!:)\s*(.*)$/))) {
+      addNode('condition', m[1].startsWith('case') ? `Case ${m[1].slice(4).trim()}` : 'Default case', 'Switch branch', depth);
+      if (m[2]) handle(m[2], orig.slice(orig.length - m[2].length), depth, term);
+      return;
+    }
+    if (/^for\s*\(/.test(text)) { addNode('loop-start', 'For Loop', 'Iteration start', depth); return again(afterParens(text)); }
+    if (/^while\s*\(/.test(text)) {
+      const rest = afterParens(text);
+      if (term === ';' && !rest && doBlocks.length && doBlocks[doBlocks.length - 1] === depth) {
+        doBlocks.pop();
+        return addNode('condition', 'Do-While Condition', 'Repeat while true', depth);
+      }
+      addNode('loop-start', 'While Loop', 'Condition check', depth);
+      return again(rest);
+    }
+    if (/^do\b/.test(text)) {
+      if (term === '{') doBlocks.push(depth);
+      addNode('loop-start', 'Do-While Loop', 'Body runs at least once', depth);
+      return again(text.slice(2).trim());
+    }
+    if (/^switch\s*\(/.test(text)) { addNode('condition', 'Switch', 'Multi-way branch', depth); return again(afterParens(text)); }
+    if (/^else\s+if\b/.test(text)) { addNode('condition', 'Else If', 'Alternative branch', depth); return again(afterParens(text)); }
+    if (/^if\s*\(/.test(text)) { addNode('condition', 'If Statement', 'Branch check', depth); return again(afterParens(text)); }
+    if (/^else\b/.test(text)) { addNode('condition', 'Else', 'Default branch', depth); return again(text.slice(4).trim()); }
+
+    // "unsigned int f(...)", "static int f(...)", "int *f(...)": any type words, then name(params), then "{".
+    if (term === '{' && depth === 0 && (m = text.match(/^(?:[A-Za-z_]\w*[\s*]+)*([A-Za-z_]\w*)\s*\(.*\)$/)) && !C_KEYWORDS.test(m[1])) {
+      return addNode('function', `Function: ${m[1]}`, 'Declaration', depth);
+    }
+    if (/\bprintf\s*\(/.test(text)) {
+      const q = orig.match(/printf\s*\(\s*"([^"]*)"/);
+      return addNode('output', 'printf', clip(q ? q[1] : 'output', 30), depth);
+    }
+    if (/\bscanf\s*\(/.test(text)) return addNode('input', 'scanf', 'User input', depth);
+    if (/^return\b/.test(text)) return addNode('return', 'Return', text.slice(6).trim() || 'value', depth);
+    if (text === 'break') return addNode('operation', 'Break', 'Leave the loop or switch', depth);
+    if (text === 'continue') return addNode('operation', 'Continue', 'Skip to the next iteration', depth);
+    // The first "=" that is not part of ==, != <= or >=; compound forms (+=, <<= ...) keep their operator.
+    if ((m = text.match(/^(?:[A-Za-z_]\w*[\s*]+)*\*?\s*([A-Za-z_]\w*(?:\s*\[[^\]]*\]|\.\w+|->\w+)*)\s*(<<|>>|[-+*\/%&|^])?=(?!=)\s*(.+)$/))) {
+      return addNode('assignment', `${m[1]} ${m[2] || ''}=`, clip(m[3].trim(), 20), depth);
+    }
+    if (/^(\+\+|--)\s*\w+$|^\w+\s*(\+\+|--)$/.test(text)) return addNode('assignment', text, 'Increment or decrement', depth);
+    if ((m = text.match(/^([A-Za-z_]\w*)\s*\(/)) && !C_KEYWORDS.test(m[1]) && term === ';') {
+      return addNode('operation', `Call: ${m[1]}`, 'Function call', depth);
+    }
   };
+
+  splitCStatements(code, masked).forEach((s) => handle(s.text, s.orig, s.depth, s.term));
+
+  if (nodes.length === 1) addNode('operation', 'Operations', 'Code operations', 0);
+  addNode('end', 'Program End', 'Termination', 0);
+  return { language: 'c', nodes, connections: generateConnections(nodes) };
 }
 
 function analyzeJavaScript(code) {
@@ -465,8 +476,14 @@ function renderLogicAnalysis(result, containerId = 'logicAnalysisContainer') {
   const container = document.getElementById(containerId);
   if (!container) return '<div class="feedback bad">Container not found</div>';
 
+  if (result.notCode) {
+    const html = `<div class="feedback bad"><strong>Not C code</strong>${escapeHtml(result.message)}</div>`;
+    container.innerHTML = html;
+    return html;
+  }
+
   if (result.error) {
-    const html = `<div class="feedback bad"><strong>Could not analyze</strong>${escapeHtml(result.error)}</div>`;
+    const html = `<div class="feedback bad"><strong>Could not show structure</strong>${escapeHtml(result.error)}</div>`;
     container.innerHTML = html;
     return html;
   }
@@ -474,7 +491,7 @@ function renderLogicAnalysis(result, containerId = 'logicAnalysisContainer') {
   const items = result.nodes.map((node) => {
     const [icon, kind] = ANALYZER_KINDS[node.type] || ANALYZER_KINDS.operation;
     const depth = Number.isFinite(node.depth) ? Math.max(0, Math.min(node.depth, 8)) : 0;
-    return `<li class="atree-node" style="--d:${depth}">
+    return `<li class="atree-node" data-type="${escapeHtml(node.type)}" style="--d:${depth}">
       <span aria-hidden="true" class="material-symbols-outlined atree-icon" title="${escapeHtml(kind)}">${icon}</span>
       <span class="atree-label">${escapeHtml(node.label)}</span>
       ${node.detail ? `<span class="atree-detail">${escapeHtml(node.detail)}</span>` : ''}
@@ -490,7 +507,7 @@ function analyzeAndRender(code, language, containerId) {
   if (!code) {
     const container = document.getElementById(containerId);
     if (container) {
-      container.innerHTML = '<div class="feedback bad"><strong>Nothing to analyze</strong>Paste some code first.</div>';
+      container.innerHTML = '<div class="feedback bad"><strong>Nothing to show</strong>Paste some code first.</div>';
     }
     return;
   }

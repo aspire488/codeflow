@@ -1,0 +1,13 @@
+Result: 20 30
+Result: 10 20
+Result: 10 20 40
+Result: 10 30 20
+Delete head of empty list: nothing to remove
+Delete tail of empty list: nothing to remove
+Result: (empty)
+Result: (empty)
+Delete position 9: rejected
+Delete position 3: rejected
+Delete position -1: rejected
+Delete value 99: not found
+Result: 10 20 30

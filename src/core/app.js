@@ -40,7 +40,7 @@ function sanitizeState(raw) {
         base.quizScores[topic] = {
           score: Math.max(0, Math.min(score.score, score.total)),
           total: score.total,
-          percentage: Number.isFinite(score.percentage) ? score.percentage : 0
+          percentage: score.total > 0 ? Math.round((Math.max(0, Math.min(score.score, score.total)) / score.total) * 100) : 0
         };
       }
     });
@@ -107,7 +107,8 @@ function onStorageChange(event) {
     Object.assign(AppState, defaultState());
   }
   syncChrome();
-  if (['dashboard', 'topics', 'progress'].includes(currentRoute)) ROUTES[currentRoute].render(currentParam);
+  const typing = document.activeElement && document.activeElement.matches('input, textarea, select');
+  if (['dashboard', 'topics', 'progress'].includes(currentRoute) && !typing) ROUTES[currentRoute].render(currentParam);
 }
 
 function addXP(amount) {
@@ -143,13 +144,18 @@ function syncChrome() {
   const value = document.getElementById('sidebar-progress-value');
   const text = document.getElementById('sidebar-progress-text');
   const xpChip = document.getElementById('xp-chip');
-  const levelLabel = document.getElementById('sidebar-level');
+
+  const bar = document.getElementById('sidebar-progress-bar');
 
   if (fill) fill.style.width = `${percentage}%`;
-  if (value) value.textContent = `${percentage}%`;
-  if (text) text.textContent = `${completed} of ${total} topics completed`;
-  if (xpChip) xpChip.textContent = `${AppState.xp} XP`;
-  if (levelLabel) levelLabel.textContent = `Level ${Math.floor(AppState.xp / 100) + 1}`;
+  if (value) value.textContent = `${completed} of ${total}`;
+  if (bar) bar.hidden = completed === 0;
+  // Before the first finished lesson there is nothing to count, so say how counting starts.
+  if (text) text.textContent = completed === 0 ? 'Finish a lesson and it is counted here' : `${percentage}% of the course`;
+  if (xpChip) {
+    xpChip.textContent = `${AppState.xp} XP`;
+    xpChip.hidden = AppState.xp <= 0;
+  }
 }
 
 // ============================================
@@ -210,7 +216,6 @@ function openModal({ title, body, actions }) {
   overlay.classList.add('active');
   overlay.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('modal-open');
-  document.body.classList.add('modal-open');
   if (panel) panel.focus({ preventScroll: true });
 }
 
@@ -222,7 +227,6 @@ function closeModal() {
   overlay.classList.remove('active');
   overlay.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('modal-open');
-  document.body.classList.remove('modal-open');
 
   const bodyEl = document.getElementById('app-modal-body');
   const actionsEl = document.getElementById('app-modal-actions');
@@ -280,6 +284,7 @@ function openMobileSidebar() {
   if (button) button.setAttribute('aria-expanded', 'true');
   // inert keeps focus (and screen readers) out of the page behind the drawer.
   setPageInert(true);
+  document.documentElement.classList.add('modal-open');
   sidebar.querySelector('.nav-item')?.focus({ preventScroll: true });
 }
 
@@ -296,6 +301,7 @@ function closeMobileSidebar() {
   const button = document.getElementById('mobile-menu-btn');
   const wasOpen = sidebar && sidebar.classList.contains('open');
   setPageInert(false);
+  if (!document.getElementById('app-modal')?.classList.contains('active')) document.documentElement.classList.remove('modal-open');
   if (wasOpen && button) button.focus({ preventScroll: true });
   if (sidebar) sidebar.classList.remove('open');
   if (backdrop) backdrop.classList.remove('visible');
@@ -343,6 +349,8 @@ function initEventDelegation() {
   });
 
   window.addEventListener('storage', onStorageChange);
+  window.matchMedia('(min-width: 48rem)').addEventListener('change', (event) => { if (event.matches) closeMobileSidebar(); });
+  window.addEventListener('resize', () => { if (typeof placeNavMarker === 'function') placeNavMarker(); });
   document.getElementById('mobile-menu-btn')?.addEventListener('click', toggleMobileSidebar);
   document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
 
@@ -426,6 +434,7 @@ function resetAllProgress() {
     localStorage.removeItem(STATE_KEY);
     localStorage.removeItem('codeflow_adaptive_state');
     localStorage.removeItem('codeflow_logic_quest');
+    localStorage.removeItem('codeflow_dsa_arena');
   } catch (_) { /* storage unavailable */ }
   if (typeof AdaptiveEngine !== 'undefined') AdaptiveEngine.learningState = {};
   if (typeof reloadLogicQuestProgress === 'function') reloadLogicQuestProgress();
@@ -446,6 +455,17 @@ function bootApp() {
   initEventDelegation();
   initRouter();
   syncChrome();
+  // The router owns the hash, so the skip link moves focus instead of navigating.
+  const skip = document.getElementById('skip-link');
+  if (skip) skip.addEventListener('click', (event) => {
+    event.preventDefault();
+    const main = document.getElementById('screen-container');
+    const heading = main && main.querySelector('.screen.active h2');
+    const target = heading || main;
+    if (heading) heading.setAttribute('tabindex', '-1');
+    if (target) target.focus();
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeNavMarker);
 
   if (typeof AdaptiveEngine !== 'undefined' && AdaptiveEngine.init) AdaptiveEngine.init();
   if (typeof loadLogicQuestProgress === 'function') loadLogicQuestProgress();

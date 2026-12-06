@@ -1,0 +1,18 @@
+Capacity 50:
+  item 1 (weight 10): take all, value +60, room left 40
+  item 2 (weight 20): take all, value +100, room left 20
+  item 3 (weight 30): take 20/30, value +80.00, now full
+Result: 240.00
+Capacity 5:
+  item 1 (weight 1): take all, value +6, room left 4
+  item 2 (weight 2): take all, value +10, room left 2
+  item 3 (weight 3): take 2/3, value +8.00, now full
+Result: 24.00
+  item 1 skipped: no room
+  item 2 skipped: no room
+  item 3 skipped: no room
+Capacity 0 gives 0.00
+  item 1 (weight 10): take all, value +60, room left 90
+  item 2 (weight 20): take all, value +100, room left 70
+  item 3 (weight 30): take all, value +120, room left 40
+Capacity 100 gives 280.00 (everything fits)

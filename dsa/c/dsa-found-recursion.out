@@ -1,0 +1,14 @@
+Result: factorial(5) = 120
+factorial(0) = 1, factorial(1) = 1 (base cases)
+Call stack for show_descent(3)
+enter n=3
+  enter n=2
+    enter n=1
+    leave n=1
+  leave n=2
+leave n=3
+sum_to(100) = 5050, using 101 stacked calls
+fib( 5) =    5  calls:    15  max depth:  4  loop agrees: yes
+fib(10) =   55  calls:   177  max depth:  9  loop agrees: yes
+fib(15) =  610  calls:  1973  max depth: 14  loop agrees: yes
+fib(20) = 6765  calls: 21891  max depth: 19  loop agrees: yes

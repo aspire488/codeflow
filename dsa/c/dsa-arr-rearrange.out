@@ -1,0 +1,24 @@
+Merge 1 4 9 with 2 4 7 10
+Result: 1 2 4 4 7 9 10
+  comparisons: 6 (at most n - 1 = 6)
+Merge with an empty array
+Result: 1 4 9
+  comparisons: 0
+Reverse 1 2 3 4 5
+Result: 5 4 3 2 1
+  swaps: 2 (floor of 5 / 2)
+Reverse a single element
+Result: 42
+  swaps: 0
+Rotate 1 2 3 4 5 left by 2
+Result: 3 4 5 1 2
+  swaps: 4
+Rotate by 0
+Result: 1 2 3 4 5
+  swaps: 0
+Rotate by 7 (more than n: same as 7 mod 5 = 2)
+Result: 3 4 5 1 2
+  swaps: 4
+Rotate an empty array
+Result: (empty)
+  swaps: 0

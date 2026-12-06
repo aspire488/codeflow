@@ -1,0 +1,8 @@
+Result: 5 10 20 30
+Result: 10 20 30 40
+Result: 10 20 15 30
+Result: 10 20 25 30
+Empty list, position 0: 1
+Position 9 accepted: no
+After a missing target accepted: no
+Result: 10 20 30

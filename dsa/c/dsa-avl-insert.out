@@ -1,0 +1,17 @@
+LL: insert 30 20 10 (one right rotation)
+Result: 20 10 30
+  height 1, largest |balance factor| 0
+RR: insert 10 20 30 (one left rotation)
+Result: 20 10 30
+  height 1, largest |balance factor| 0
+LR: insert 30 10 20 (left rotation, then right rotation)
+Result: 20 10 30
+  height 1, largest |balance factor| 0
+RL: insert 10 30 20 (right rotation, then left rotation)
+Result: 20 10 30
+  height 1, largest |balance factor| 0
+Mixed: insert 10 20 30 40 50 25
+Result: 30 20 10 25 40 50
+  height 2, largest |balance factor| 1
+Inserting 1..15 in order: height 3, largest |balance factor| 0
+Inserting 7 again: status 0 (0 means duplicate ignored)

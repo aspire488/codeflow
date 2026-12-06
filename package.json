@@ -1,7 +1,7 @@
 {
   "name": "codeflow",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.3.0",
   "description": "CodeFlow - execution-first programming learning platform for C, HTML, CSS and JavaScript",
   "engines": {
     "node": ">=20.19.0"
@@ -11,10 +11,14 @@
     "build": "node scripts/build-static.cjs",
     "preview": "vite preview",
     "serve": "node tests/static-server.cjs 4173",
-    "test": "node --test tests/smoke.test.cjs tests/unit.test.cjs tests/highlighter.test.cjs tests/regression.test.cjs",
+    "test": "node --test tests/smoke.test.cjs tests/unit.test.cjs tests/highlighter.test.cjs tests/regression.test.cjs tests/studio.test.cjs tests/design-lint.test.cjs tests/v13-shell.test.cjs tests/v13-engines.test.cjs tests/v13-quiz.test.cjs tests/dsa/*.test.cjs",
     "test:e2e": "playwright test",
     "test:e2e:production": "playwright test --config=playwright.production.cjs",
-    "test:qa": "playwright test --project=qa"
+    "test:dsa": "node --test tests/dsa/*.test.cjs",
+    "dsa:verify": "node scripts/dsa-verify.cjs",
+    "dsa:generate": "node scripts/dsa-code-map.cjs",
+    "test:qa": "playwright test --project=qa",
+    "test:v13": "playwright test --project=v13-desktop --project=v13-mobile"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

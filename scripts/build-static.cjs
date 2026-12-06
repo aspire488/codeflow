@@ -16,7 +16,7 @@ const FILES = [
   'service-worker.js'
 ];
 
-const DIRECTORIES = ['data', 'src', 'icons', 'assets'];
+const DIRECTORIES = ['data', 'src', 'css', 'icons', 'assets'];
 
 function copyFile(relative) {
   const from = path.join(root, relative);

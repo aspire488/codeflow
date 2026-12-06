@@ -1,0 +1,10 @@
+Preorder: 50 30 20 40 70 60 80
+Inorder: 20 30 40 50 60 70 80
+Postorder: 20 40 30 60 80 70 50
+Inorder of a BST is sorted
+Result: 20 30 40 50 60 70 80
+Height of the balanced insertion order
+Result: height 2
+Height after inserting 10 20 30 40 50 in order
+Result: height 4
+Height of an empty tree: -1

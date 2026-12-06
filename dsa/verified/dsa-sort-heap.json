@@ -1,0 +1,8 @@
+{
+  "sha256": "b9faab9b94af352885943850f784e8019cf54865e71438fd5ca52a9d988b344e",
+  "outputSha256": "2b5ae017c8de874f55683bcebe1a890f99fddda60da1bd73fa2c9f82423343fe",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "flags": "-std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wstrict-prototypes -Werror -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+  "leakCheck": true,
+  "faultRuns": 0
+}

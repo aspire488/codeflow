@@ -1,0 +1,6 @@
+Size 10: 10->0 20->0 30->0 40->0 50->0 60->0 70->0 80->0 90->0 100->0
+  slots used: 1 of 10 keys
+Size 11: 10->10 20->9 30->8 40->7 50->6 60->5 70->4 80->3 90->2 100->1
+  slots used: 10 of 10 keys
+6 keys, 5 slots: at least 1 must share
+Result: 1 10

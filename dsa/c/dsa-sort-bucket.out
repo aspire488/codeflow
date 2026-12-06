@@ -1,0 +1,25 @@
+Example
+Result: 3 9 21 25 29 37 43 49
+Counts: comparisons=15 moves=9
+Already sorted
+Result: 1 2 3 4 5 6
+Counts: comparisons=10 moves=6
+Reverse sorted
+Result: 1 2 3 4 5 6
+Counts: comparisons=10 moves=6
+All equal: they all land in one bucket
+Result: 7 7 7 7
+Counts: comparisons=9 moves=4
+Negatives and duplicates
+Result: -2 -2 0 3 3
+Counts: comparisons=10 moves=5
+Single element
+Result: 9
+Counts: comparisons=0 moves=1
+Empty
+Result: 
+Counts: comparisons=0 moves=0
+Clumped data: seven values share one bucket
+Result: 1 2 3 4 5 6 7 1000
+Counts: comparisons=20 moves=8
+Stability, keys 2 1 2 1 sort to: 1b 1d 2a 2c

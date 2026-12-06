@@ -19,7 +19,7 @@
     }
     if (icon) icon.textContent = root.dataset.theme === 'dark' ? 'light_mode' : 'dark_mode';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = root.dataset.theme === 'dark' ? '#10141a' : '#f8fafc';
+    if (meta) meta.content = root.dataset.theme === 'dark' ? '#0f1220' : '#f3f0e8';
   };
 
   const setTheme = (themeName) => {

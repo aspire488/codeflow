@@ -1,0 +1,12 @@
+dead end at (3,2), backtrack
+dead end at (2,2), backtrack
+dead end at (2,1), backtrack
+dead end at (2,0), backtrack
+dead end at (1,0), backtrack
+Path found, drawn with *:
+*****
+.###*
+...#*
+##.#*
+..#.*
+Result: path length 9, backtracks 5

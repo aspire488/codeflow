@@ -1,0 +1,21 @@
+Looking for 6 in 6 elements
+Result: 4
+Comparisons: 2
+Looking for 18 in 6 elements
+Result: 1
+Comparisons: 3
+Looking for 7 in 6 elements
+Result: -1
+Comparisons: 3
+Rotation point of 15 18 2 3 6 12: index 2
+Looking for 4 in 5 elements
+Result: 3
+Comparisons: 2
+Rotation point of 1 2 3 4 5: index 0
+Looking for 9 in 1 elements
+Result: 0
+Comparisons: 1
+Looking for 1 in 2 elements
+Result: 1
+Comparisons: 2
+All 36 rotation and target combinations found: yes

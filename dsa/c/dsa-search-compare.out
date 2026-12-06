@@ -1,0 +1,15 @@
+Linear search for 23
+Result: 5
+Comparisons: 6
+Binary search for 23
+Result: 5
+Comparisons: 3
+n = 8
+  worst case:   linear 8, binary 4
+  average hit:  linear 4.5, binary 2.62
+n = 1024
+  worst case:   linear 1024, binary 11
+  average hit:  linear 512.5, binary 9.01
+n = 100000
+  worst case:   linear 100000, binary 17
+  average hit:  linear 50000.5, binary 15.69

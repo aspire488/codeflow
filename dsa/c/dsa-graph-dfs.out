@@ -1,0 +1,10 @@
+Result: A B D C E
+Finish order: C E D B A
+Deepest call stack: 4 frames
+F was not reached
+Result: A B C D E F
+Finish order: F E D C B A
+Deepest call stack: 6 frames
+Result: A
+Finish order: A
+Deepest call stack: 1 frames

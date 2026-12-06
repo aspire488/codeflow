@@ -1,0 +1,11 @@
+Result: 0 4 2 0 / 4 0 1 0 / 2 1 0 3 / 0 0 3 0
+Symmetric: yes
+A: B(4) C(2)
+B: A(4) C(1)
+C: A(2) B(1) D(3)
+D: C(3)
+Is there an edge B-D? no
+Result: 0 1 0 / 0 0 1 / 1 0 0
+Symmetric: no
+Add edge to vertex 9: rejected
+Add edge with weight 0: rejected

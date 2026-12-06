@@ -1,0 +1,18 @@
+Result: A=0 B=3 C=2 D=8 E=10 F=13 G=INF
+Path to B: A C B (3)
+Path to C: A C (2)
+Path to D: A C B D (8)
+Path to E: A C B D E (10)
+Path to F: A C B D E F (13)
+Path to G: unreachable
+Result: A=8 B=5 C=6 D=0 E=2 F=5 G=INF
+Path to A: D B C A (8)
+Path to B: D B (5)
+Path to C: D B C (6)
+Path to E: D E (2)
+Path to F: D E F (5)
+Path to G: unreachable
+Result: A=INF B=INF C=0
+Path to A: unreachable
+Path to B: unreachable
+Result: unsupported: negative edge B>C:-2

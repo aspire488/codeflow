@@ -1,0 +1,22 @@
+Example
+Result: 1 2 3 4 5 8
+Counts: comparisons=14 swaps=7
+Already sorted: the early exit stops after one pass
+Result: 1 2 3 4 5 6
+Counts: comparisons=5 swaps=0
+Reverse sorted: the worst case
+Result: 1 2 3 4 5 6
+Counts: comparisons=15 swaps=15
+All equal: no swaps
+Result: 7 7 7 7
+Counts: comparisons=3 swaps=0
+Negatives and duplicates
+Result: -2 -2 0 3 3
+Counts: comparisons=10 swaps=6
+Single element
+Result: 9
+Counts: comparisons=0 swaps=0
+Empty
+Result: 
+Counts: comparisons=0 swaps=0
+Stability, keys 2 1 2 1 sort to: 1b 1d 2a 2c

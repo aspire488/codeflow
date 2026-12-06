@@ -1,0 +1,13 @@
+union(0, 1): merged
+union(2, 3): merged
+union(1, 3): merged
+find(3) = 0
+union(4, 5): merged
+Result: parent=0 0 0 0 4 4 rank=2 0 1 0 1 0 sets=2
+union(0, 1): merged
+union(1, 0): already together
+union(2, 3): merged
+union(3, 4): merged
+find(4) = 2
+union(0, 4): merged
+Result: parent=0 0 0 2 2 rank=2 0 1 0 0 sets=1

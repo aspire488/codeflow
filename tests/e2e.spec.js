@@ -2,17 +2,16 @@
 const { test, expect } = require('@playwright/test');
 
 const ROUTES = [
-  ['dashboard', 'Next up'],
-  ['topics', 'Explore topics'],
-  ['lesson', 'C'],
-  ['quiz', 'Quiz center'],
-  ['predict', 'Output prediction'],
-  ['visualize', 'Execution Visualizer'],
-  ['game', 'Logic Quest'],
-  ['logic', 'Logic Analyzer'],
+  ['dashboard', 'All topics'],
+  ['topics', 'Topics'],
+  ['quiz', 'Quizzes'],
+  ['predict', 'Predict the Output'],
+  ['visualize', 'C Visualizer'],
+  ['game', 'Challenge Path'],
+  ['logic', 'Code Structure'],
   ['chatbot', ''],
-  ['practice', 'Adaptive practice'],
-  ['progress', 'Your progress']
+  ['practice', 'Review Mistakes'],
+  ['progress', 'Progress']
 ];
 
 // On phones the navigation lives in an off-canvas drawer, so open it first.
@@ -56,7 +55,7 @@ test('appearance: theme toggle updates the page and persists the selection', asy
   await toggle.click();
   await expect(root).toHaveAttribute('data-theme', 'light');
   await expect(toggle).toHaveAttribute('aria-label', 'Switch to dark mode');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f8fafc');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f3f0e8');
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'light');
   await toggle.click();
@@ -120,7 +119,7 @@ test('quiz answers feed adaptive practice recommendations', async ({ page }) => 
     if (await page.locator('.result-card').count()) break;
   }
   await nav(page, 'practice');
-  await expect(page.locator('#practice-content')).toContainText('Adaptive practice');
+  await expect(page.locator('#practice-screen')).toContainText('Review Mistakes');
   await expect(page.locator('#practice-content')).not.toContainText('Practice engine unavailable');
 });
 
@@ -128,7 +127,7 @@ test('output prediction reveals the answer and explains it', async ({ page }) =>
   await page.goto('/#predict');
   await expect(page.locator('#prediction-input')).toBeVisible();
   await page.locator('#prediction-reveal').click();
-  await expect(page.locator('#prediction-feedback')).toContainText('Expected output');
+  await expect(page.locator('#prediction-feedback')).toContainText('Actual output');
   await expect(page.locator('#prediction-feedback')).toContainText(/loop|output|iteration|print/i);
 });
 

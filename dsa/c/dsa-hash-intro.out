@@ -1,0 +1,9 @@
+put 42 -> slot 2
+put 17 -> slot 7
+put 93 -> slot 3
+put 12 -> slot 2 is taken by 42: a collision
+put 17 -> slot 7
+contains 93: yes
+contains 12: no
+contains 55: no
+Result: - - 42 93 - - - 17 - -

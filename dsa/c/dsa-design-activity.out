@@ -1,0 +1,19 @@
+  take activity 1 [1, 4)
+  skip activity 2 [3, 5): starts before 4
+  skip activity 3 [0, 6): starts before 4
+  take activity 4 [5, 7)
+  skip activity 5 [3, 9): starts before 7
+  skip activity 6 [5, 9): starts before 7
+  skip activity 7 [6, 10): starts before 7
+  take activity 8 [8, 11)
+  skip activity 9 [8, 12): starts before 11
+  skip activity 10 [2, 14): starts before 11
+  take activity 11 [12, 16)
+Result: 4 (1 4 8 11)
+  take activity 1 [1, 5)
+  skip activity 2 [1, 5): starts before 5
+  skip activity 3 [1, 5): starts before 5
+Result: 1 (1)
+  take activity 1 [1, 5)
+Result: 1 (1)
+no activities: 0 chosen

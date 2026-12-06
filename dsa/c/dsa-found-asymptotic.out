@@ -1,0 +1,13 @@
+f(n) <= 4n for every n from 2 to 100000: yes
+f(1) = 5 but 4 * 1 = 4: the bound fails below n0, which is allowed
+f(n) >= 3n for every n from 1 to 100000: yes
+Result: f(n) is Theta(n), squeezed between 3n and 4n for n >= 2
+n*n first exceeds 100*n at n = 101; a bigger c only moves that point later
+   n  log2n     n  n*log2n       n*n
+   1      0     1        0         1
+   4      2     4        8        16
+  16      4    16       64       256
+  64      6    64      384      4096
+ 256      8   256     2048     65536
+1024     10  1024    10240   1048576
+Doubling n from 1000 to 2000: f grows x1.999, n*n grows x4.0

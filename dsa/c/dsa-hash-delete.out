@@ -1,0 +1,14 @@
+Deleting 10 with a tombstone:
+insert 3 -> placed in slot 3
+insert 10 -> placed in slot 4
+insert 17 -> placed in slot 5
+delete 10 -> tombstone left
+search 17 -> found in slot 5
+Result: - - - 3 X 17 -
+Deleting 10 by emptying its slot:
+insert 3 -> placed in slot 3
+insert 10 -> placed in slot 4
+insert 17 -> placed in slot 5
+delete 10 -> slot emptied
+search 17 -> not found
+Result: - - - 3 - 17 -

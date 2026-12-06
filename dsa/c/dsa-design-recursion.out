@@ -1,0 +1,14 @@
+5! = 120 (deepest call: 5)
+0! = 1
+sum of 4 numbers = 43, sum of none = 0
+Hanoi with 3 discs:
+  move disc 1 from A to C
+  move disc 2 from A to B
+  move disc 1 from C to B
+  move disc 3 from A to C
+  move disc 1 from B to A
+  move disc 2 from B to C
+  move disc 1 from A to C
+moves for 3 discs: 7
+moves for 10 discs: 1023 (2^10 - 1)
+Result: 1023

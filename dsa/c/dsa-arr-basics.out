@@ -1,0 +1,14 @@
+Elements: 5, bytes per element: 4, total bytes: 20
+a[0] = 10 at byte offset 0
+a[1] = 20 at byte offset 4
+a[2] = 30 at byte offset 8
+a[3] = 40 at byte offset 12
+a[4] = 50 at byte offset 16
+a[2] and *(a + 2) are the same element: yes
+Result: sum=150 count=5
+Partial initialiser: 1 0 0 0 0
+Update a[1] accepted: yes
+Result: 10 77 30 40 50
+Update a[5] accepted: no
+Update a[-1] accepted: no
+Empty traversal sum: 0

@@ -1,0 +1,7 @@
+Result: cycle A B C A
+Result: no cycle
+Result: cycle A B D C A
+Result: no cycle
+Result: cycle A B C A
+Result: cycle A B A
+Result: no cycle

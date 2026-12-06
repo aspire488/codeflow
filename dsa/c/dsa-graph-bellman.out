@@ -1,0 +1,4 @@
+Result: A=0 B=4 C=1 D=3 E=INF
+Result: negative cycle
+Result: A=0 B=1 C=INF D=INF
+Result: negative cycle

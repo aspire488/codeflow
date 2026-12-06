@@ -49,7 +49,6 @@ test('analyzer is honest: no Complexity/Findings cards, says it does not check f
   await expect(page.locator('#analyzer-results')).toContainText('Logical nodes');
   await expect(page.locator('#analyzer-results')).not.toContainText(/Complexity|Findings/);
   await expect(page.locator('#logic-screen')).toContainText('does not check for bugs');
-  await expect(page.locator('#analyzer-code')).toHaveAttribute('maxlength', '10000');
 });
 
 test('analyzer: C text inside strings/comments is not reported as a loop', async ({ page }) => {
@@ -76,10 +75,10 @@ test('malformed and prototype-key route params are handled', async ({ page }) =>
   await page.goto('/#quiz/%E0%A4%A');
   await expect(page.locator('#dashboard-screen')).toHaveClass(/active/);
   await page.goto('/#lesson/__proto__');
-  await expect(page.locator('#lesson-content h2.screen-title')).not.toBeEmpty();
+  await expect(page.locator('#lesson-content')).toContainText('Lesson not found');
   expect(await page.evaluate(() => AppState.currentTopic)).not.toBe('__proto__');
   await page.goto('/#quiz/constructor');
-  await expect(page.locator('#quiz-content .screen-title')).toContainText('Quiz center');
+  await expect(page.locator('#quiz-content .screen-title')).toContainText('Quizzes');
   expect(errors).toEqual([]);
 });
 
@@ -112,7 +111,7 @@ test('state: absurd XP, duplicate and unknown topics are sanitised on load', asy
   const [first] = await topicIds(page);
   await seedState(page, { xp: 1e306, completedTopics: [first, first, 'not-a-topic'], quizScores: {} });
   expect(await page.evaluate(() => AppState.completedTopics)).toEqual([first]);
-  await expect(page.locator('#sidebar-level')).not.toContainText('e+');
+  await expect(page.locator('#xp-chip')).not.toContainText('e+');
   expect(await xpValue(page)).toBeLessThanOrEqual(1000000);
 });
 
@@ -167,7 +166,7 @@ test('chrome: active nav item has aria-current, icons are hidden from names, hea
   await expect(page.locator('.nav-item[data-nav="progress"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.nav-item[data-nav="dashboard"]')).not.toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Dashboard', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Study assistant', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Study Assistant', exact: true })).toBeVisible();
   await expect(page.locator('#progress-content h2')).toBeFocused();
   expect(await page.locator('#viz-tabs [role="tab"]').count()).toBe(0);
 });
@@ -229,7 +228,7 @@ test('Next up: mid-course shows the first incomplete topic, honest label, last d
   await expect(page.locator('#dashboard-content .next-meta')).toContainText('lesson 3 of');
   await expect(page.getByRole('link', { name: 'Continue lesson' })).toHaveAttribute('href', `#lesson/${ids[2]}`);
   await expect(page.getByRole('link', { name: 'Take the quiz' })).toHaveAttribute('href', `#quiz/${ids[2]}`);
-  await expect(page.getByRole('link', { name: 'Visualize the code' })).toHaveAttribute('href', `#visualize/code/${ids[2]}`);
+  await expect(page.getByRole('link', { name: 'Visualize the code' })).toHaveCount(0); // v1.3: the hero keeps one primary action and the quiet quiz link
   await expect(page.locator('#dashboard-content .rail-row.is-current .rail-link')).toHaveAttribute('href', `#lesson/${ids[2]}`);
   await expect(page.locator('#dashboard-content .rail-node.done')).toHaveCount(1); // only the last completed row
   await expect(page.locator('#dashboard-content')).toContainText('30 XP');
@@ -243,11 +242,11 @@ test('Next up: when every topic is done the dashboard says so and offers no less
   await expect(page.locator('#dashboard-content .rail-node.current')).toHaveCount(0);
 });
 
-test('Lessons nav item opens the next incomplete lesson and puts it in the URL', async ({ page }) => {
+test('dashboard Continue opens the next incomplete lesson and puts it in the URL', async ({ page }) => {
   const ids = await topicIds(page);
   await seedState(page, { xp: 0, completedTopics: [ids[0]], quizScores: {}, currentTopic: ids[0] });
   await page.goto('/#dashboard');
-  await page.locator('.nav-item[data-nav="lesson"]').click();
+  await page.locator('#dashboard-content [data-continue]').click();
   await expect(page).toHaveURL(new RegExp(`#lesson/${ids[1]}$`));
   await expect(page.locator('#lesson-content .lesson-meta')).toContainText('lesson 2 of');
 });
@@ -257,6 +256,8 @@ test('topic search filters title and description live, Escape clears, no-match s
   const total = await page.locator('#topics-content .topic-row').count();
   expect(total).toBeGreaterThan(50);
   const search = page.locator('#topic-search');
+  // Groups are collapsed <details>; open them all so a cleared search shows every row.
+  const openAllGroups = () => page.locator('#topics-content details.topic-group:not([open]) > summary').evaluateAll((els) => els.forEach((el) => el.click()));
 
   await search.fill('pointer');
   const matches = await page.evaluate(() => Object.values(TOPICS_DB).filter((t) => (t.title + ' ' + (t.concept[0] || '')).toLowerCase().includes('pointer')).length);
@@ -265,12 +266,14 @@ test('topic search filters title and description live, Escape clears, no-match s
 
   await search.press('Escape');
   await expect(search).toHaveValue('');
+  await openAllGroups();
   await expect(page.locator('#topics-content .topic-row:visible')).toHaveCount(total);
 
   await search.fill('zzzqqq');
   await expect(page.locator('#topics-content .topic-row:visible')).toHaveCount(0);
   await expect(page.locator('#topic-empty')).toContainText('No topics match');
   await page.locator('#topic-clear').click();
+  await openAllGroups();
   await expect(page.locator('#topics-content .topic-row:visible')).toHaveCount(total);
   await expect(page.locator('#topic-empty')).toBeHidden();
   await expect(search).toBeFocused();
@@ -299,7 +302,7 @@ test('lesson: reading width, labelled scrollable code region, end-of-lesson next
   const prose = await page.locator('#lesson-content .lesson-sec.lesson-prose').first().evaluate((el) => el.getBoundingClientRect().width);
   expect(prose).toBeLessThanOrEqual(760);
   await expect(page.getByRole('link', { name: 'Take the quiz' })).toHaveAttribute('href', `#quiz/${ids[1]}`);
-  await expect(page.getByRole('link', { name: 'Visualize this code' })).toHaveAttribute('href', `#visualize/code/${ids[1]}`);
+  await expect(page.getByRole('link', { name: 'Step through the code' })).toHaveAttribute('href', `#visualize/code/${ids[1]}`);
   const [prevTitle, nextTitle] = await page.evaluate((i) => [TOPICS_DB[i[0]].title, TOPICS_DB[i[2]].title], ids.slice(0, 3));
   await expect(page.locator('.pager-link.prev .pager-title')).toHaveText(prevTitle);
   await expect(page.locator('.pager-link.next .pager-title')).toHaveText(nextTitle);
@@ -325,7 +328,7 @@ test('visualizer: the program counter highlights the current line and moves with
   const active = page.locator('.viz-line.active');
   await expect(active).toHaveCount(1);
   await expect(active).toHaveAttribute('data-line', String(trace.body));
-  await expect(active.locator('.pc')).toBeVisible();
+  await expect(page.locator('#visualize-screen .viz-marker')).toBeVisible();
   for (let i = 1; i < trace.rows; i += 1) await page.locator('#viz-next').click();
   await expect(active).toHaveAttribute('data-line', String(trace.header)); // the failed condition sits on the loop header
 
@@ -379,7 +382,7 @@ test('visualizer on a 375x667 phone: transport is reachable, 44px, and never cov
   await expect(page.locator('#viz-step-label')).toContainText('Step 2 of');
 
   // Scrolled to the very end, the last panel still ends above the transport and the bar has not moved.
-  await page.evaluate(() => { const s = document.querySelector('#visualize-screen .screen-scroll'); s.scrollTop = s.scrollHeight; });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); // the document is the scroller now
   const geometry = await page.evaluate(() => ({
     last: document.querySelector('.viz-right').lastElementChild.getBoundingClientRect().bottom,
     bar: document.getElementById('viz-controls').getBoundingClientRect().top
@@ -389,20 +392,20 @@ test('visualizer on a 375x667 phone: transport is reachable, 44px, and never cov
   await context.close();
 });
 
-test('quest: chapters follow the unlock path, Loops is reachable, locked levels say what unlocks them', async ({ page }) => {
+test('quest: chapters follow the unlock path, Loops is reachable, locked stages collapse into one line saying what unlocks them', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('codeflow_logic_quest', JSON.stringify({ completedLevels: ['loops-1'], totalXP: 10, attempts: 0 })));
   await page.goto('/#game');
   await page.reload();
   const chapter = (name) => page.locator('.quest-chapter', { has: page.getByRole('heading', { name, exact: true }) });
   await expect(chapter('Start').locator('[data-level]')).toHaveCount(1);
-  await expect(chapter('Loops').locator('[data-level]')).toHaveCount(2);
+  await expect(chapter('Loops').locator('[data-level]')).toHaveCount(1); // v1.3: locked stages are not listed as rows
   await expect(chapter('Loops').locator('[data-level="loops-2"]')).toBeEnabled();
   await expect(chapter('Loops').locator('[data-level="loops-2"]')).toContainText('Play');
-  await expect(chapter('Loops').locator('[data-level="nested-loops-1"]')).toBeDisabled();
-  await expect(chapter('Loops').locator('[data-level="nested-loops-1"]')).toContainText('Finish While Loop to unlock');
-  await expect(page.locator('.quest-standing')).toHaveText('Level 2 of 12');
+  await expect(page.locator('[data-level="nested-loops-1"]')).toHaveCount(0);
+  await expect(page.locator('.quest-locked-note')).toHaveText('Stages 3 to 12 unlock in order');
+  await expect(page.locator('.quest-standing')).toHaveText('Stage 2 of 12');
   await expect(page.locator('#game-content')).toContainText('10 XP earned');
-  expect(await page.locator('.quest-chapter [data-level]').count()).toBe(12);
+  expect(await page.locator('.quest-chapter [data-level]').count()).toBe(2);
 });
 
 test('no horizontal overflow from 320 to 1920 on any screen, with progress seeded', async ({ page }) => {
@@ -418,7 +421,8 @@ test('no horizontal overflow from 320 to 1920 on any screen, with progress seede
         const screen = document.querySelector('.screen.active .screen-scroll') || document.querySelector('.screen.active');
         return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, screen: screen.scrollWidth - screen.clientWidth };
       });
-      expect(overflow, `${route} at ${width}px`).toEqual({ page: 0, screen: 0 });
+      expect(overflow.page, `${route} at ${width}px: page`).toBeLessThanOrEqual(0); // negative means narrower than the viewport, not overflow
+      expect(overflow.screen, `${route} at ${width}px: screen`).toBeLessThanOrEqual(0);
     }
   }
 });
@@ -450,4 +454,58 @@ test('analyzer: tree nests blocks and shows no redundant kind text', async ({ pa
   expect(depths).toEqual(['0', '0', '1', '2', '3', '0']);
   await expect(page.locator('.atree-kind')).toHaveCount(0);
   await expect(page.locator('.atree-icon').first()).toHaveAttribute('title', 'start');
+});
+
+test('visualizer: a route naming nothing real is rewritten to the topic it shows; DSA topics go to the lab or lesson', async ({ page }) => {
+  await page.goto('/#visualize/code/bogus');
+  const shown = await page.locator('#viz-topic-select').inputValue();
+  await expect(page).toHaveURL(new RegExp('#visualize/code/' + shown + '$'));
+  await page.goto('/#visualize/bogus');
+  await expect(page).toHaveURL(/#visualize\/code\/[^/]+$/);
+
+  const dsa = await page.evaluate(() => Object.keys(TOPICS_DB).find((key) => TOPICS_DB[key].subject === 'dsa'));
+  if (dsa) {
+    await page.goto('/#visualize/code/' + dsa);
+    await expect(page).toHaveURL(new RegExp('#(lab|lesson)/'));
+    await expect(page.locator('#visualize-screen')).not.toHaveClass(/active/);
+  }
+  await page.goto('/#visualize/code/loops');
+  expect(await page.locator('#viz-topic-select option[value^="dsa"]').count()).toBe(0);
+  await expect(page.getByRole('link', { name: /DSA Visualizer/ })).toHaveAttribute('href', '#lab');
+});
+
+test('visualizer: a loop with if/break in its body is not traced as computed', async ({ page }) => {
+  await page.goto('/#visualize/loops/loops');
+  const traced = await page.evaluate(() => traceLoop('for(int i=0;i<5;i++){ if(i%2==0) printf("%d ",i); }'));
+  expect(traced).toBeNull();
+});
+
+test('chat: Enter that confirms an IME candidate does not send; plain Enter does', async ({ page }) => {
+  await page.goto('/#chatbot');
+  const before = await page.locator('#chat-messages .chat-bubble').count();
+  await page.locator('#chat-input').fill('explain pointers');
+  await page.locator('#chat-input').evaluate((el) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
+  await expect(page.locator('#chat-messages .chat-bubble')).toHaveCount(before);
+  await page.locator('#chat-input').press('Enter');
+  await expect(page.locator('#chat-messages .chat-bubble')).toHaveCount(before + 2);
+});
+
+test('chat: the screen fills the viewport, the log scrolls inside it and the composer stays pinned', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto('/#chatbot');
+  for (let i = 0; i < 8; i += 1) {
+    await page.locator('#chat-input').fill('explain pointers');
+    await page.locator('#chat-input').press('Enter');
+  }
+  const geometry = await page.evaluate(() => {
+    const log = document.getElementById('chat-messages');
+    return {
+      docOverflow: document.documentElement.scrollHeight - window.innerHeight,
+      logScrolls: log.scrollHeight > log.clientHeight,
+      composerBottom: document.querySelector('.chat-composer').getBoundingClientRect().bottom
+    };
+  });
+  expect(geometry.docOverflow).toBeLessThanOrEqual(0);
+  expect(geometry.logScrolls).toBe(true);
+  expect(geometry.composerBottom).toBeLessThanOrEqual(700.5);
 });

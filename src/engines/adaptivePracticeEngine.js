@@ -57,7 +57,8 @@ const AdaptiveEngine = {
     if (isCorrect) {
       topic.correct++;
       topic.streak++;
-      if (topic.streak >= 5 && topic.correct >= 5 && topic.wrong <= 1) {
+      // Few misses: 5 in a row. Many old misses: 10 in a row recovers mastery, so history never locks a topic.
+      if (topic.streak >= 5 && topic.correct >= 5 && (topic.wrong <= 1 || topic.streak >= 10)) {
         topic.mastered = true;
       }
     } else {

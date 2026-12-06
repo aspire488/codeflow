@@ -1,0 +1,6 @@
+Before: 10 20 30 40
+Result: 40 30 20 10
+Before: 7
+Result: 7
+Before: (empty)
+Result: (empty)

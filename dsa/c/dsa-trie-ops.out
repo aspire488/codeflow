@@ -1,0 +1,8 @@
+Result: search ca: no, prefix ca: yes
+Result: search car: yes, prefix car: yes
+Result: search cart: yes, prefix cars: no
+Result: search dog: no, prefix d: yes
+Result: search x: no, prefix x: no
+Words starting with ca: car cart cat
+Empty prefix matches: yes
+Empty word stored: no

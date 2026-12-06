@@ -1,0 +1,17 @@
+General tree (first child, next sibling):
+A depth=0 height=2 degree=3
+B depth=1 height=1 degree=2
+E depth=2 height=0 degree=0 leaf
+F depth=2 height=0 degree=0 leaf
+C depth=1 height=0 degree=0 leaf
+D depth=1 height=1 degree=1
+G depth=2 height=0 degree=0 leaf
+Tree height: 2
+Array representation:
+index 0 value 1 left index 1 right index 2
+index 1 value 2 parent index 0 left index 3 right index 4
+index 2 value 3 parent index 0 right index 6
+index 3 value 4 parent index 1
+index 4 value 5 parent index 1
+index 6 value 6 parent index 2
+Result: 1 2 4 5 3 6

@@ -1,0 +1,22 @@
+Example
+Result: 5 6 11 12 13
+Counts: comparisons=9 moves=7
+Already sorted: one comparison per element, no moves
+Result: 1 2 3 4 5 6
+Counts: comparisons=5 moves=0
+Reverse sorted: the worst case
+Result: 1 2 3 4 5 6
+Counts: comparisons=15 moves=15
+All equal: no moves
+Result: 7 7 7 7
+Counts: comparisons=3 moves=0
+Negatives and duplicates
+Result: -2 -2 0 3 3
+Counts: comparisons=9 moves=6
+Single element
+Result: 9
+Counts: comparisons=0 moves=0
+Empty
+Result: 
+Counts: comparisons=0 moves=0
+Stability, keys 2 1 2 1 sort to: 1b 1d 2a 2c

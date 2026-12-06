@@ -26,10 +26,14 @@ function vizHasTopic(key) {
   return typeof key === 'string' && Object.prototype.hasOwnProperty.call(TOPICS_DB, key);
 }
 
+// DSA lessons have no authored steps; their visualizations live in the DSA lab.
+function vizIsDsa(key) {
+  return vizHasTopic(key) && TOPICS_DB[key].subject === 'dsa';
+}
+
 function defaultVizTopic() {
-  if (AppState.currentTopic && vizHasTopic(AppState.currentTopic)) return AppState.currentTopic;
-  const keys = Object.keys(TOPICS_DB || {});
-  return keys[0] || null;
+  if (AppState.currentTopic && vizHasTopic(AppState.currentTopic) && !vizIsDsa(AppState.currentTopic)) return AppState.currentTopic;
+  return Object.keys(TOPICS_DB || {}).find((key) => !vizIsDsa(key)) || null;
 }
 
 // ---------- real, bounded evaluation helpers ----------
@@ -92,6 +96,10 @@ function traceLoop(source) {
 
   const body = loopBody(text, loopMatch.index + loopMatch[0].length);
   if (/\b(for|while|do)\b/.test(body)) return null;
+  // Branches, early exits and writes to the loop variable change what really runs; this evaluator models none of them.
+  const bare = body.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+  if (/\b(if|else|break|continue|return|switch|goto)\b/.test(bare)) return null;
+  if (new RegExp('(\\+\\+|--)\\s*' + variable + '\\b|\\b' + variable + '\\s*(\\+\\+|--|[-+*/%&|^]?=(?!=))').test(bare)) return null;
   if ((body.match(/printf\s*\(/g) || []).length !== 1) return null;
   const printfMatch = body.match(/printf\s*\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*([^)]*))?\)/);
   if (!printfMatch) return null;
@@ -322,12 +330,20 @@ function vizFileName(language) {
   return `${VizState.topicKey}.${language === 'javascript' ? 'js' : language}`;
 }
 
+// Sends a DSA topic to where its visualization really lives, without leaving a dead entry in history.
+function redirectVizDsa(topicKey) {
+  const lab = TOPICS_DB[topicKey].dsa && TOPICS_DB[topicKey].dsa.lab;
+  const target = lab ? `lab/${lab}` : `lesson/${topicKey}`;
+  window.history.replaceState(null, '', `#${target}`);
+  navigateTo(target);
+}
+
 function renderVisualizer(param) {
   let mode = 'code';
   let topicKey = null;
+  const parts = param ? String(param).split('/') : [];
 
-  if (param) {
-    const parts = String(param).split('/');
+  if (parts.length) {
     if (VIZ_MODES.includes(parts[0])) {
       mode = parts[0];
       if (parts[1]) topicKey = parts[1];
@@ -336,12 +352,22 @@ function renderVisualizer(param) {
     }
   }
 
+  if (vizIsDsa(topicKey)) {
+    redirectVizDsa(topicKey);
+    return;
+  }
+
   VizState.mode = mode;
   VizState.topicKey = vizHasTopic(topicKey) ? topicKey : defaultVizTopic();
   VizState.index = 0;
   VizState.steps = [];
   VizState.paint = null;
   stopAutoPlay();
+
+  // A route that named nothing real must not leave a stale URL behind the topic it fell back to.
+  if (parts.length && VizState.topicKey && parts.join('/') !== `${mode}/${VizState.topicKey}`) {
+    window.history.replaceState(null, '', `#visualize/${mode}/${VizState.topicKey}`);
+  }
 
   document.querySelectorAll('.viz-tab').forEach((tab) => {
     const isActive = tab.getAttribute('data-viz-mode') === mode;
@@ -400,6 +426,7 @@ function bindVizKeyboard() {
   });
 }
 
+// Only subjects with code to step through; DSA lessons are visualized in the DSA lab.
 function vizTopicOptionsMarkup() {
   const keys = Object.keys(TOPICS_DB || {});
   const groups = [['c', 'C Programming'], ['html', 'HTML'], ['css', 'CSS'], ['js', 'JavaScript']];
@@ -438,24 +465,31 @@ const VIZ_SOURCE = {
 
 function vizSourceMarkup(kind, extra) {
   const source = VIZ_SOURCE[kind];
-  return `<p class="viz-source"><span class="viz-source-label"><span aria-hidden="true" class="material-symbols-outlined">${source.icon}</span>${source.label}</span><span class="viz-source-note">${escapeHtml(extra || source.note)}</span></p>`;
+  return `<p class="viz-source ${kind}"><span class="viz-source-label"><span aria-hidden="true" class="material-symbols-outlined">${source.icon}</span>${source.label}</span><span class="viz-source-note">${escapeHtml(extra || source.note)}</span></p>`;
 }
 
-function vizCodeMarkup(code, language, name) {
+// The code editor: line numbers, and a marker plus highlight band that slide to the current line.
+function vizCodeMarkup(code, language, name, kind) {
   const lines = String(code || '').split('\n');
+  const chip = kind ? `<span class="viz-kind ${kind}">${VIZ_SOURCE[kind].label}</span>` : '';
   return `
     <div class="viz-codewrap">
-      <div class="viz-code-bar"><span>${escapeHtml(name)}</span><span id="viz-line-status" class="viz-line-status"></span></div>
+      <div class="viz-code-bar"><span class="viz-file">${escapeHtml(name)}</span>${chip}<span id="viz-line-status" class="viz-line-status"></span></div>
       <div class="viz-code" id="viz-code" tabindex="0" role="region" aria-label="Code with line numbers">
-        ${lines.map((line, index) => `<div class="viz-line" data-line="${index + 1}"><span class="pc" aria-hidden="true"></span><span class="ln" aria-hidden="true">${index + 1}</span><span class="code">${highlightCode(line, language) || ' '}</span></div>`).join('')}
+        <div class="viz-code-inner">
+          <span class="viz-band" aria-hidden="true"></span>
+          <span class="viz-marker" aria-hidden="true"></span>
+          ${lines.map((line, index) => `<div class="viz-line" data-line="${index + 1}"><span class="ln" aria-hidden="true">${index + 1}</span><span class="code">${highlightCode(line, language) || ' '}</span></div>`).join('')}
+        </div>
       </div>
     </div>`;
 }
 
-// The program counter: highlight one line and keep it visible inside the code panel.
+// The program counter: move the marker to one line and keep it visible inside the code panel.
 function markVizLine(line) {
   const host = vizEl('viz-code');
   if (!host) return;
+  const inner = host.firstElementChild;
   let target = null;
   host.querySelectorAll('.viz-line').forEach((element) => {
     const on = Number(element.getAttribute('data-line')) === line;
@@ -465,11 +499,16 @@ function markVizLine(line) {
   });
   const status = vizEl('viz-line-status');
   if (status) status.textContent = line ? `Line ${line}` : (VizState.steps.length ? 'No line for this step' : '');
-  if (target) {
-    const top = target.offsetTop;
-    if (top < host.scrollTop || top + target.offsetHeight > host.scrollTop + host.clientHeight) {
-      host.scrollTop = Math.max(0, top - host.clientHeight / 2);
-    }
+  inner.classList.toggle('has-line', Boolean(target));
+  if (!target) return;
+  inner.style.setProperty('--line-y', `${target.offsetTop}px`);
+  inner.style.setProperty('--line-h', `${target.offsetHeight}px`);
+  // The first placement must not slide in from the top; later ones animate.
+  if (!inner.classList.contains('ready')) requestAnimationFrame(() => inner.classList.add('ready'));
+  const hostBox = host.getBoundingClientRect();
+  const box = target.getBoundingClientRect();
+  if (box.top < hostBox.top || box.bottom > hostBox.bottom) {
+    host.scrollTop = Math.max(0, host.scrollTop + (box.top - hostBox.top) - host.clientHeight / 2);
   }
 }
 
@@ -497,17 +536,21 @@ function unsupportedMarkup(title, message, actions) {
   </div>`;
 }
 
-// ---- transport: Reset, Back, Step n of m with progress, Next, Play ----
+// ---- transport: a timeline of steps (one cell each) with Reset, Back, Next and Play ----
 
 function renderVizTransport() {
   const controls = vizEl('viz-controls');
   if (!controls) return;
+  const total = VizState.steps.length;
   const icon = (name) => `<span aria-hidden="true" class="material-symbols-outlined">${name}</span>`;
   controls.innerHTML = `
     <div class="transport-progress">
       <span class="viz-step-label" id="viz-step-label"></span>
       <span class="sr-only" id="viz-step-announcement" role="status" aria-live="polite" aria-atomic="true"></span>
-      <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="viz-progress"></div></div>
+      <div class="timeline">
+        <div class="timeline-cells" id="viz-progress" aria-hidden="true">${'<span class="tick"></span>'.repeat(total)}</div>
+        <input type="range" class="timeline-scrub" id="viz-scrub" min="0" max="${Math.max(0, total - 1)}" value="0" aria-label="Step"${total < 2 ? ' disabled' : ''}>
+      </div>
     </div>
     <div class="transport-buttons">
       <button class="stitch-btn secondary transport-reset" id="viz-reset" aria-label="Reset to the first step">${icon('restart_alt')}<span class="transport-text">Reset</span></button>
@@ -519,6 +562,11 @@ function renderVizTransport() {
   vizEl('viz-next').addEventListener('click', () => stepVisualization(1));
   vizEl('viz-play').addEventListener('click', toggleAutoPlay);
   vizEl('viz-reset').addEventListener('click', resetVizSteps);
+  vizEl('viz-scrub').addEventListener('input', (event) => {
+    stopAutoPlay();
+    VizState.index = Number(event.target.value);
+    paintViz();
+  });
 }
 
 function paintVizTransport() {
@@ -532,8 +580,18 @@ function paintVizTransport() {
       ? `Step ${VizState.index + 1} of ${total}. ${current.description || ''}`
       : '';
   }
-  const bar = vizEl('viz-progress');
-  if (bar) bar.style.width = `${total > 1 ? Math.round((VizState.index / (total - 1)) * 100) : 100}%`;
+  const ticks = vizEl('viz-progress');
+  if (ticks) {
+    ticks.querySelectorAll('.tick').forEach((tick, position) => {
+      tick.classList.toggle('past', position < VizState.index);
+      tick.classList.toggle('now', position === VizState.index);
+    });
+  }
+  const scrub = vizEl('viz-scrub');
+  if (scrub) {
+    scrub.value = String(VizState.index);
+    scrub.setAttribute('aria-valuetext', `Step ${VizState.index + 1} of ${total}`);
+  }
   const next = vizEl('viz-next');
   if (next) next.disabled = VizState.index >= total - 1;
   const previous = vizEl('viz-prev');
@@ -608,13 +666,18 @@ function stopAutoPlay() {
 
 // ---- right-column painters ----
 
+// Rows whose value is new or different from the previous step say so in words, not only by tint.
 function paintVariables(step) {
   const variables = vizEl('viz-variables');
   if (!variables) return;
+  const before = (VizState.index > 0 && VizState.steps[VizState.index - 1].variables) || {};
   const entries = Object.entries(step.variables || {});
   variables.innerHTML = entries.length
-    ? entries.map(([name, value]) => `<tr><th scope="row" class="var-name">${escapeHtml(name)}</th><td>${escapeHtml(String(value))}</td></tr>`).join('')
-    : '<tr><td class="muted">No variables in scope at this step</td></tr>';
+    ? entries.map(([name, value]) => {
+      const changed = VizState.index > 0 && String(before[name]) !== String(value);
+      return `<tr${changed ? ' class="changed"' : ''}><th scope="row" class="var-name">${escapeHtml(name)}</th><td>${escapeHtml(String(value))}</td><td class="var-flag">${changed ? (name in before ? 'changed' : 'new') : ''}</td></tr>`;
+    }).join('')
+    : '<tr><td class="muted" colspan="3">No variables in scope at this step</td></tr>';
 }
 
 function paintStepText(id, step) {
@@ -627,31 +690,34 @@ function paintConsole(id, text, empty) {
   if (host) host.textContent = text || empty || '(no output yet)';
 }
 
+function vizSection(title, body, id) {
+  return `<section class="viz-section"${id ? ` id="${id}"` : ''}><h3>${title}</h3>${body}</section>`;
+}
+
 // ---- modes ----
 
 function renderCodeMode() {
   const topic = TOPICS_DB[VizState.topicKey];
   const language = languageForSubject(topic.subject);
   const built = buildStepsForTopic(VizState.topicKey);
-  const left = vizCodeMarkup(topic.code, language, vizFileName(language));
 
   if (built.kind === 'unsupported') {
-    vizWorkspace(left, unsupportedMarkup(
+    vizWorkspace(vizCodeMarkup(topic.code, language, vizFileName(language)), unsupportedMarkup(
       'No step-by-step walkthrough for this lesson',
-      'This lesson has no authored walkthrough, and its code is not a simple loop the trace engine can compute. The code is shown for reference.',
+      'This lesson has no authored walkthrough, and its code is not a simple loop the trace engine can compute. Nothing is shown that was not really run, so the code stays here for reference.',
       `<button class="stitch-btn" data-nav="visualize/flow/${escapeHtml(VizState.topicKey)}">See the flow diagram</button>
-       <button class="text-btn" data-nav="visualize/code/loops">Try the loops walkthrough</button>`
+       <button class="stitch-btn secondary" data-nav="visualize/code/loops">Open the loops walkthrough</button>`
     ));
     return;
   }
 
   const hasLines = built.steps.some((step) => step.line);
   const source = VIZ_SOURCE[built.kind].note + (hasLines ? '' : ' It has no line data, so no code line is highlighted.');
-  vizWorkspace(left, `
+  vizWorkspace(vizCodeMarkup(topic.code, language, vizFileName(language), built.kind), `
     ${vizSourceMarkup(built.kind, source)}
-    <section class="viz-section"><h3>Current step</h3><p id="viz-description" class="viz-step-text"></p></section>
-    <section class="viz-section"><h3>Variables</h3><table class="viz-table"><tbody id="viz-variables"></tbody></table></section>
-    <section class="viz-section"><h3>${built.kind === 'authored' ? 'Output shown by the walkthrough' : 'Output'}</h3>${vizTerminalMarkup('viz-console', 'Output')}</section>
+    ${vizSection('Current step', '<p id="viz-description" class="viz-step-text"></p>')}
+    ${vizSection('Variables', '<table class="viz-table viz-vars"><tbody id="viz-variables"></tbody></table>')}
+    ${vizSection(built.kind === 'authored' ? 'Output shown by the walkthrough' : 'Output', vizTerminalMarkup('viz-console', 'Output'))}
   `, { transport: true });
 
   startVizPlayer(built.steps, (step) => {
@@ -661,40 +727,41 @@ function renderCodeMode() {
   });
 }
 
+// Statements in source order on a spine; each kind has its own shape, so colour is never the only cue.
 function renderFlowMode() {
   const topic = TOPICS_DB[VizState.topicKey];
   const language = languageForSubject(topic.subject);
   const nodes = buildFlowchart(topic.code || '');
+  const kindName = { terminator: 'entry or exit', decision: 'condition', branch: 'branch', process: 'statement' };
 
-  vizWorkspace(vizCodeMarkup(topic.code, language, vizFileName(language)), `
+  vizWorkspace(vizCodeMarkup(topic.code, language, vizFileName(language), 'structural'), `
     ${vizSourceMarkup('structural')}
-    <section class="viz-section">
-      <h3>Flow diagram</h3>
-      ${nodes.length ? `<ol class="flow-chart" aria-label="Statements in source order">${nodes.map((node) => `<li class="flow-node ${node.type}">${escapeHtml(node.text)}</li>`).join('')}</ol>`
+    ${vizSection('Flow diagram', `
+      ${nodes.length ? `<ol class="flow-chart" aria-label="Statements in source order">${nodes.map((node) => `<li class="flow-node ${node.type}"><span class="sr-only">${kindName[node.type] || 'statement'}: </span>${escapeHtml(node.text)}</li>`).join('')}</ol>`
         : '<p class="muted">No control-flow statements were recognised in this snippet.</p>'}
-      <p class="viz-note">Source order, top to bottom. Decisions are marked, but branches and loop-backs are not drawn, so the arrows are not the execution path. Rounded nodes are conditions; green nodes are entry and exit points.</p>
-    </section>
+      <p class="viz-note">Source order, top to bottom. Diamonds are conditions, squares are statements, filled circles are entry and exit points and hollow circles are else branches. Loop-backs are not drawn, so the spine is not the execution path.</p>`)}
   `);
 }
 
 function renderPointerMode() {
   const demo = pointerDemo();
-  vizWorkspace(vizCodeMarkup(demo.code, 'c', 'pointer-demo.c'), `
+  vizWorkspace(vizCodeMarkup(demo.code, 'c', 'pointer-demo.c', 'authored'), `
     ${vizSourceMarkup('authored', 'A scripted walkthrough of this four-line snippet. Addresses are illustrative: &x stands for "the address of x", not a real memory address.')}
-    <section class="viz-section"><h3>Memory</h3><div id="pointer-memory" class="mem-grid"></div></section>
-    <section class="viz-section"><h3>Current step</h3><p id="pointer-description" class="viz-step-text"></p></section>
-    <section class="viz-section"><h3>Output</h3>${vizTerminalMarkup('pointer-output', 'Output')}</section>
+    ${vizSection('Memory', '<div id="pointer-memory" class="mem-grid"></div>')}
+    ${vizSection('Current step', '<p id="pointer-description" class="viz-step-text"></p>')}
+    ${vizSection('Output', vizTerminalMarkup('pointer-output', 'Output'))}
   `, { transport: true });
 
   startVizPlayer(pointerSteps(), (step) => {
     vizEl('pointer-memory').innerHTML = demo.variables.map((variable) => {
       const value = step.variables[variable.name];
       const target = step.pointers[variable.name];
-      return `<div class="mem-row ${value === undefined ? 'is-empty' : ''}">
-        <span class="mem-name">${escapeHtml(variable.name)}</span>
-        <span class="mem-type">${escapeHtml(variable.type)}</span>
+      const holders = Object.keys(step.pointers).filter((name) => step.pointers[name] === variable.name);
+      return `<div class="mem-cell ${value === undefined ? 'is-empty' : ''} ${holders.length ? 'is-target' : ''}">
+        <span class="mem-head"><span class="mem-name">${escapeHtml(variable.name)}</span><span class="mem-type">${escapeHtml(variable.type)}</span></span>
         <span class="mem-value">${value === undefined ? 'not declared yet' : escapeHtml(String(value))}</span>
         ${target ? `<span class="mem-points"><span aria-hidden="true" class="material-symbols-outlined">arrow_right_alt</span>points to ${escapeHtml(target)}</span>` : ''}
+        ${holders.length ? `<span class="mem-points">pointed to by ${holders.map(escapeHtml).join(', ')}</span>` : ''}
       </div>`;
     }).join('');
     paintStepText('pointer-description', step);
@@ -725,11 +792,11 @@ function paintRecursionStep(step) {
 }
 
 function renderRecursionMode() {
-  vizWorkspace(vizCodeMarkup(RECURSION_CODE, 'c', 'factorial.c'), `
+  vizWorkspace(vizCodeMarkup(RECURSION_CODE, 'c', 'factorial.c', 'computed'), `
     ${vizSourceMarkup('computed', `Every call and return comes from really evaluating fact(${RECURSION_DEMO_N}). The highlighted line is where each event happens.`)}
-    <section class="viz-section"><h3>Call stack</h3><ol id="recursion-stack" class="call-stack" aria-label="Call stack, newest frame first"></ol><p class="viz-note">Newest call on top. The marked frame is the one running.</p></section>
-    <section class="viz-section"><h3>Current step</h3><p id="recursion-description" class="viz-step-text"></p></section>
-    <section class="viz-section"><h3>Returns so far</h3>${vizTerminalMarkup('recursion-output', 'Returns')}</section>
+    ${vizSection('Call stack', '<ol id="recursion-stack" class="call-stack" aria-label="Call stack, newest frame first"></ol><p class="viz-note">Newest call on top. The marked frame is the one running.</p>')}
+    ${vizSection('Current step', '<p id="recursion-description" class="viz-step-text"></p>')}
+    ${vizSection('Returns so far', vizTerminalMarkup('recursion-output', 'Returns'))}
   `, { transport: true });
   startVizPlayer(recursionSteps(), paintRecursionStep);
 }
@@ -743,34 +810,35 @@ function renderLoopMode() {
   if (!trace) {
     vizWorkspace(left, unsupportedMarkup(
       "This example can't be traced",
-      'The trace engine handles one for loop whose body is a single printf of the loop variable or numbers, with no nested loops. For example: for (int i = 0; i < 3; i++) { printf("%d ", i); }',
+      'The trace engine handles one for loop whose body is a single printf of the loop variable or numbers. Loops with if, break, continue, return, nested loops or other statements in the body are refused rather than guessed. For example: for (int i = 0; i < 3; i++) { printf("%d ", i); }',
       `<button class="stitch-btn" data-nav="visualize/loops/loops">Open a loop example</button>
-       <button class="text-btn" data-nav="visualize/code/${escapeHtml(VizState.topicKey)}">Back to step-by-step</button>`
+       <button class="stitch-btn secondary" data-nav="visualize/code/${escapeHtml(VizState.topicKey)}">Back to step-by-step</button>`
     ));
     return;
   }
 
   const headers = Object.keys(trace.rows[0] || {});
-  vizWorkspace(left, `
+  vizWorkspace(vizCodeMarkup(topic.code, language, vizFileName(language), 'computed'), `
     ${vizSourceMarkup('computed', 'Computed by executing the loop with the parsed start, condition and update values. The highlighted line is the statement that ran.')}
-    <section class="viz-section"><h3>Current step</h3><p id="viz-description" class="viz-step-text"></p></section>
-    <section class="viz-section">
-      <h3>Iterations (${trace.iterations})</h3>
-      <div class="table-scroll"><table class="viz-table">
+    ${vizSection('Current step', '<p id="viz-description" class="viz-step-text"></p>')}
+    ${vizSection(`Iterations (${trace.iterations})`, `
+      <div class="viz-table-wrap"><table class="viz-table viz-iterations">
         <thead><tr>${headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>
         <tbody>${trace.rows.map((row, index) => `<tr data-row="${index}">${headers.map((h) => `<td>${escapeHtml(String(row[h]))}</td>`).join('')}</tr>`).join('')}</tbody>
-      </table></div>
-    </section>
-    <section class="viz-section"><h3>Output so far</h3>${vizTerminalMarkup('viz-console', 'Output')}</section>
+      </table></div>`)}
+    ${vizSection('Output so far', vizTerminalMarkup('viz-console', 'Output'))}
   `, { transport: true });
 
   startVizPlayer(loopTraceSteps(trace), (step) => {
     paintStepText('viz-description', step);
     paintConsole('viz-console', step.console);
-    document.querySelectorAll('.viz-table tbody tr').forEach((row) => {
+    document.querySelectorAll('.viz-iterations tbody tr').forEach((row) => {
       const on = Number(row.getAttribute('data-row')) === step.row;
       row.classList.toggle('active', on);
-      if (on) row.setAttribute('aria-current', 'step'); else row.removeAttribute('aria-current');
+      if (on) {
+        row.setAttribute('aria-current', 'step');
+        if (VizState.index > 0) row.scrollIntoView({ block: 'nearest' });
+      } else row.removeAttribute('aria-current');
     });
   });
 }

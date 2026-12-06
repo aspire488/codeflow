@@ -1,0 +1,7 @@
+A: B(4) C(2)
+B: A(4) C(1)
+C: A(2) B(1) D(3)
+D: C(3)
+Result: 0 4 2 0 / 4 0 1 0 / 2 1 0 3 / 0 0 3 0
+Arcs stored: 8 (4 undirected edges, each stored twice)
+Edge to vertex 9: rejected

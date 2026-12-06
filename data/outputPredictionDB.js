@@ -149,7 +149,7 @@ switch(x) {
     case 3: printf("Three"); break;
     default: printf("Other");
 }`,
-    answer: "TwoThree",
+    answer: "Two Three",
     explanation: "Case 2 matches and prints 'Two '. No break, so it falls through to case 3 and prints 'Three'.",
     hint: "Missing break causes fall-through to next case."
   },
@@ -462,7 +462,7 @@ int main() {
   // STRINGS
   {
     id: "string-basic-1",
-    topic: "strings",
+    topic: "string-basics",
     difficulty: "easy",
     code: `char s[] = "KTU";
 printf("%c", s[1]);`,
@@ -472,7 +472,7 @@ printf("%c", s[1]);`,
   },
   {
     id: "string-basic-2",
-    topic: "strings",
+    topic: "string-basics",
     difficulty: "easy",
     code: `char s[] = "CODE";
 printf("%zu", strlen(s));`,
@@ -482,7 +482,7 @@ printf("%zu", strlen(s));`,
   },
   {
     id: "string-basic-3",
-    topic: "strings",
+    topic: "string-basics",
     difficulty: "medium",
     code: `char s1[] = "Hello";
 char s2[] = "World";

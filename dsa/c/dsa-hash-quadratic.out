@@ -1,0 +1,16 @@
+Table of 7 (prime):
+insert 7 -> placed in slot 0
+insert 14 -> placed in slot 1
+insert 21 -> placed in slot 4
+insert 28 -> placed in slot 2
+search 28 -> found in slot 2
+Load factor: 4/7
+Result: 7 14 28 - 21 - -
+Table of 8 (not prime), all keys hash to slot 0:
+insert 8 -> placed in slot 0
+insert 16 -> placed in slot 1
+insert 24 -> placed in slot 4
+insert 32 -> no slot found after 8 probes (3 of 8 slots used)
+search 32 -> not found
+Load factor: 3/8
+Result: 8 16 - - 24 - - -

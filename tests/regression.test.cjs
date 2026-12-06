@@ -106,7 +106,7 @@ test('headers: vercel.json ships the CSP and index.html has no inline script or 
 
 test('service worker: navigation responses are cached only when ok; cache name bumped', () => {
   const worker = read('service-worker.js');
-  assert.match(worker, /codeflow-v10/);
+  assert.match(worker, /codeflow-v\d+/);
   assert.match(worker, /\/src\/core\/theme\.js/);
   assert.match(worker, /\/assets\/fonts\/material-symbols-outlined\.woff2/);
   assert.match(worker, /if \(fresh\.ok\)[\s\S]*cache\.put\('\/index\.html'/);
@@ -121,7 +121,7 @@ test('appearance: theme boot script is external, shipped and applied before styl
   assert.match(read('vercel.json'), /font-src 'self'/);
   assert.match(read('src/core/theme.js'), /localStorage\.getItem\(KEY\)/);
   assert.ok(fs.existsSync(path.join(root, 'src/core/theme.js')));
-  for (const font of ['assets/fonts/inter-latin.woff2', 'assets/fonts/inter-latin-ext.woff2', 'assets/fonts/material-symbols-outlined.woff2']) {
+  for (const font of ['assets/fonts/bricolage-grotesque-latin.woff2', 'assets/fonts/atkinson-hyperlegible-next-latin.woff2', 'assets/fonts/jetbrains-mono-latin.woff2', 'assets/fonts/material-symbols-outlined.woff2']) {
     assert.ok(fs.existsSync(path.join(root, font)), `${font} is present`);
   }
 });

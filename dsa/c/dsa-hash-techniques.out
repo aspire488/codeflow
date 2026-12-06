@@ -1,0 +1,20 @@
+Division, size 11:
+  123 -> 2
+  456 -> 5
+  789 -> 8
+  1000 -> 10
+Multiplication, size 16 (4 bits):
+  123 -> 0
+  456 -> 13
+  789 -> 10
+  1000 -> 0
+Folding 123456 in pairs: 12 + 34 + 56 = 102, size 11 -> 3
+Folding 7 (a single piece) -> 7
+String hash (djb2), size 11:
+  cat -> 6
+  dog -> 4
+  tac -> 0
+  hash -> 1
+Empty string -> 2
+Character sum: cat = 312, tac = 312, equal: yes
+Result: 8 3 6

@@ -1,0 +1,7 @@
+sneaky: neighbour check passes, bounds check fails
+Result: invalid
+good: neighbour check passes, bounds check passes
+Result: valid
+duplicate: neighbour check fails, bounds check fails
+Result: invalid
+Empty tree is valid: yes
