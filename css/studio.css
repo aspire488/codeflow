@@ -417,3 +417,4 @@
   .quest-option, .action-btn, .quest-node, .suggest-chip { min-height: var(--touch); }
   .timeline-scrub { height: var(--touch); top: 50%; transform: translateY(-50%); }
 }
+.viz-unsupported .stitch-btn { max-width: 100%; white-space: normal; text-align: left; }
