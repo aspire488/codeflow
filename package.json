@@ -21,7 +21,7 @@
     "test:v13": "playwright test --project=v13-desktop --project=v13-mobile"
   },
   "devDependencies": {
-    "@playwright/test": "^1.48.0",
+    "@playwright/test": "^1.65.1",
     "vite": "^5.4.0"
   }
 }
