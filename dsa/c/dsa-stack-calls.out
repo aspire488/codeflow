@@ -1,0 +1,13 @@
+call   fact(4)   frames now: 1
+  call   fact(3)   frames now: 2
+    call   fact(2)   frames now: 3
+      call   fact(1)   frames now: 4
+      return fact(1) = 1
+    return fact(2) = 2
+  return fact(3) = 6
+return fact(4) = 24
+Result: fact(4) = 24 | max depth: 4
+call   fact(0)   frames now: 1
+return fact(0) = 1
+Result: fact(0) = 1 | max depth: 1
+Same answer with an explicit stack: 24

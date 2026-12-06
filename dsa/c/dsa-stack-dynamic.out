@@ -1,0 +1,18 @@
+push 1
+  [1]  top=0 capacity=2
+push 2
+  [1 2]  top=1 capacity=2
+push 3
+  grew from 2 to 4 slots
+  [1 2 3]  top=2 capacity=4
+push 4
+  [1 2 3 4]  top=3 capacity=4
+push 5
+  grew from 4 to 8 slots
+  [1 2 3 4 5]  top=4 capacity=8
+Result: stack: 1 2 3 4 5 | overflow: 0 | underflow: 0 | capacity: 8
+pop 5, capacity stays 8
+pop 4, capacity stays 8
+pop 3, capacity stays 8
+pop 2, capacity stays 8
+pop 1, capacity stays 8

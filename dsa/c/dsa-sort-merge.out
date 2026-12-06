@@ -1,0 +1,22 @@
+Example
+Result: 3 9 10 27 38 43 82
+Counts: comparisons=14 moves=20
+Already sorted
+Result: 1 2 3 4 5 6 7 8
+Counts: comparisons=12 moves=24
+Reverse sorted
+Result: 1 2 3 4 5 6 7 8
+Counts: comparisons=12 moves=24
+All equal
+Result: 7 7 7 7
+Counts: comparisons=4 moves=8
+Negatives and duplicates
+Result: -2 -2 0 3 3
+Counts: comparisons=7 moves=12
+Single element
+Result: 9
+Counts: comparisons=0 moves=0
+Empty
+Result: 
+Counts: comparisons=0 moves=0
+Stability, keys 2 1 2 1 sort to: 1b 1d 2a 2c

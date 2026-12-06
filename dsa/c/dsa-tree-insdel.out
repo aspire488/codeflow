@@ -1,0 +1,10 @@
+After inserting 1..6: 1 2 3 4 5 6
+Delete 2 (has two children): found=1
+  1 6 3 4 5
+Delete 1 (the root): found=1
+  5 6 3 4
+Delete 99 (missing): found=0
+  5 6 3 4
+Delete from empty tree: found=0
+Delete the only node: found=1
+  (empty)

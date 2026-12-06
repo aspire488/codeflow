@@ -1,4 +1,4 @@
-// logicQuestDB.js - Logic Quest Game Levels
+// logicQuestDB.js - Challenge Path stages
 
 const LOGIC_QUEST_LEVELS = [
   {
@@ -164,7 +164,7 @@ printf("%d", *(p+2));`,
   },
   {
     id: 'boss-recursion',
-    name: 'Recursion Boss',
+    name: 'Recursion',
     topic: 'recursion',
     difficulty: 'boss',
     xp: 50,
@@ -173,7 +173,7 @@ printf("%d", *(p+2));`,
     return fib(n-1) + fib(n-2);
 }
 printf("%d", fib(5));`,
-    question: 'What is the output? (Boss Challenge)',
+    question: 'What is the output?',
     options: ['3', '5', '8', '13'],
     correct: 1,
     hint: 'Fibonacci: 0,1,1,2,3,5,8,13...',
@@ -181,14 +181,14 @@ printf("%d", fib(5));`,
   },
   {
     id: 'boss-pointer',
-    name: 'Pointer Boss',
+    name: 'Pointers',
     topic: 'pointers',
     difficulty: 'boss',
     xp: 50,
     code: `int a = 5, b = 10;
 int *arr[2] = {&a, &b};
 printf("%d", *arr[0] + *arr[1]);`,
-    question: 'What is the output? (Boss Challenge)',
+    question: 'What is the output?',
     options: ['5', '10', '15', '510'],
     correct: 2,
     hint: 'arr[0] points to a, arr[1] points to b',

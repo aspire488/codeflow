@@ -1,0 +1,18 @@
+Mixed values
+Max heap built: 9 7 5 1 2 3
+Placed 9; heap part: 7 3 5 1 2
+Placed 7; heap part: 5 3 2 1
+Placed 5; heap part: 3 1 2
+Placed 3; heap part: 2 1
+Placed 2; heap part: 1
+Result: 1 2 3 5 7 9
+Duplicates
+Result: 1 1 2 4 4
+Already sorted
+Result: 1 2 3 4
+Reversed
+Result: 1 2 3 4
+Single element
+Result: 8
+Empty
+Result: 

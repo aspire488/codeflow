@@ -2,7 +2,9 @@
 // OUTPUT PREDICTION ENGINE
 // ============================================
 
-let predictionState = { question: null, answered: false, revealed: false, topicFilter: null, index: 0 };
+let predictionState = { question: null, answered: false, revealed: false, topicFilter: null, index: 0, attempts: 0 };
+// In-memory progress for this visit, and the last question shown so Next never repeats it.
+const predictionSession = { answered: 0, firstTry: 0, lastId: null };
 
 // Questions that already paid XP. Kept under its own storage key so it does not
 // depend on AppState's sanitiser, which only keeps known fields.
@@ -18,42 +20,58 @@ function predictionXpAwardedIds() {
 // Decides whether a check earns XP: only a correct, unrevealed first answer per question id.
 function predictionXpDecision(questionId, correct, revealed, awardedIds) {
   if (!correct) return { award: false, reason: '' };
-  if (revealed) return { award: false, reason: 'No XP: you revealed the answer first.' };
+  if (revealed) return { award: false, reason: 'No XP: you showed the output first.' };
   if (awardedIds.includes(questionId)) return { award: false, reason: 'No XP: this question already earned XP.' };
   return { award: true, reason: '+5 XP' };
 }
 
+// Spaces and line breaks of any length count as one space; capital letters matter.
 function normalizeOutput(str) {
-  if (!str) return '';
-  return String(str).replace(/\s+/g, '').trim().toLowerCase();
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/\s+/g, ' ').trim();
 }
 
 function checkOutputAnswer(userAnswer, correctAnswer) {
   if (!userAnswer || !String(userAnswer).trim()) {
     return { correct: false, message: 'Type the output you expect first.' };
   }
-  const user = normalizeOutput(userAnswer);
-  const correct = normalizeOutput(correctAnswer);
-
-  if (user === correct) return { correct: true, message: 'Correct - exact match.' };
-
-  const userLoose = String(userAnswer).trim().replace(/\s+/g, ' ');
-  const correctLoose = String(correctAnswer).trim().replace(/\s+/g, ' ');
-  if (userLoose === correctLoose) return { correct: true, message: 'Correct - only whitespace differed.' };
-
-  return { correct: false, message: 'Not correct yet. Reveal the answer to compare, then try another.' };
+  if (normalizeOutput(userAnswer) === normalizeOutput(correctAnswer)) {
+    return { correct: true, message: 'Correct. Your prediction matches the actual output.' };
+  }
+  return { correct: false, message: 'That is not what the program prints. Spaces and line breaks count as one space, and capital letters matter. Edit your prediction and check again, or show the output.' };
 }
 
+// Only the questions for this topic. An empty list is a real answer: callers say so instead of showing unrelated code.
 function predictionPool(topicFilter) {
   const all = typeof outputPredictionDB !== 'undefined' ? outputPredictionDB : [];
   if (!topicFilter || topicFilter === 'all') return all;
-  const filtered = all.filter((question) => question.topic === topicFilter);
-  return filtered.length ? filtered : all;
+  return all.filter((question) => question.topic === topicFilter);
 }
 
+// Never the question just shown, unless it is the only one.
+function pickPredictionQuestion(pool, lastId, random = Math.random) {
+  const choices = pool.length > 1 ? pool.filter((question) => question.id !== lastId) : pool;
+  return choices[Math.floor(random() * choices.length)];
+}
+
+// Topics that have questions, in course order where the topic is known.
 function predictionTopics() {
   const all = typeof outputPredictionDB !== 'undefined' ? outputPredictionDB : [];
-  return Array.from(new Set(all.map((question) => question.topic))).sort();
+  const order = typeof TOPICS_DB !== 'undefined' ? Object.keys(TOPICS_DB) : [];
+  const rank = (id) => (order.indexOf(id) < 0 ? order.length : order.indexOf(id));
+  return Array.from(new Set(all.map((question) => question.topic))).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+function predictionTopicTitle(id) {
+  return typeof TOPICS_DB !== 'undefined' && Object.prototype.hasOwnProperty.call(TOPICS_DB, id) ? TOPICS_DB[id].title : id;
+}
+
+function terminalMarkup(label, text, state) {
+  const body = text === null ? '<span class="term-none">Not answered</span>' : escapeHtml(text);
+  return `<figure class="term${state ? ` is-${state}` : ''}">
+    <figcaption class="term-bar"><span>${label}</span>${state ? `<span class="term-state">${state === 'match' ? 'Matches' : 'Differs'}</span>` : ''}</figcaption>
+    <pre class="term-out">${body}</pre>
+  </figure>`;
 }
 
 function renderOutputPrediction(param) {
@@ -62,57 +80,89 @@ function renderOutputPrediction(param) {
 
   const filter = param && param !== 'all' ? param : 'all';
   const pool = predictionPool(filter);
-  if (!pool.length) {
+  const topics = predictionTopics();
+  const heading = `
+    <div class="screen-heading">
+      <div>
+        <h2 class="screen-title">Predict the Output</h2>
+        <p class="screen-subtitle">Type what the code prints, then check. Runs of spaces and line breaks count as one space, and capital letters matter. 5 XP the first time you answer correctly without showing the output.</p>
+      </div>
+    </div>`;
+
+  if (!pool.length && filter === 'all') {
     host.innerHTML = emptyState('No prediction questions', 'The output prediction database did not load.', 'Back to dashboard', 'dashboard');
     return;
   }
 
-  const question = pool[Math.floor(Math.random() * pool.length)];
-  predictionState = { question, answered: false, revealed: false, topicFilter: filter, index: 0 };
-  const nextRoute = `predict${filter === 'all' ? '' : '/' + filter}`;
+  const topicPicker = `
+    <div class="predict-filters field">
+      <label class="field-label" for="predict-topic">Topic</label>
+      <select id="predict-topic" class="select">
+        <option value="all"${filter === 'all' ? ' selected' : ''}>All topics, mixed</option>
+        ${topics.map((topic) => `<option value="${escapeHtml(topic)}"${filter === topic ? ' selected' : ''}>${escapeHtml(predictionTopicTitle(topic))}</option>`).join('')}
+      </select>
+    </div>`;
+  const bindPicker = () => {
+    const picker = document.getElementById('predict-topic');
+    if (picker) picker.addEventListener('change', () => navigateTo(picker.value === 'all' ? 'predict' : `predict/${picker.value}`));
+  };
 
-  host.innerHTML = `
-    <div class="screen-heading">
-      <div>
-        <h2 class="screen-title">Output prediction</h2>
-        <p class="screen-subtitle">Read the snippet and type exactly what it prints. Whitespace differences are tolerated. You earn 5 XP for a correct first answer you did not reveal.</p>
+  if (!pool.length) {
+    const known = typeof hasTopic === 'function' && hasTopic(filter);
+    host.innerHTML = `${heading}${topicPicker}
+      <div class="notice" role="status">
+        <span aria-hidden="true" class="material-symbols-outlined">info</span>
+        <div>
+          <p><strong>${known ? `There are no prediction questions for ${escapeHtml(predictionTopicTitle(filter))} yet.` : 'That topic has no prediction questions.'}</strong></p>
+          <p>Try mixed questions from other topics instead${known ? ', or read the lesson first' : ''}.</p>
+        </div>
       </div>
-    </div>
+      <div class="button-row">
+        <button class="stitch-btn" data-nav="predict">Try mixed questions</button>
+        ${known ? `<button class="text-btn" data-nav="lesson/${escapeHtml(filter)}">Open the lesson</button>` : ''}
+      </div>`;
+    bindPicker();
+    return;
+  }
 
-    <div class="filter-row predict-filters" role="group" aria-label="Filter by topic">
-      <button class="filter-chip ${filter === 'all' ? 'active' : ''}" data-nav="predict"${filter === 'all' ? ' aria-current="true"' : ''}>All topics</button>
-      ${predictionTopics().map((topic) => `
-        <button class="filter-chip ${filter === topic ? 'active' : ''}" data-nav="predict/${escapeHtml(topic)}"${filter === topic ? ' aria-current="true"' : ''}>${escapeHtml(topic)}</button>
-      `).join('')}
-    </div>
+  const question = pickPredictionQuestion(pool, predictionSession.lastId);
+  predictionSession.lastId = question.id;
+  predictionState = { question, answered: false, revealed: false, topicFilter: filter, index: 0, attempts: 0 };
+  const nextRoute = `predict${filter === 'all' ? '' : '/' + filter}`;
+  const lessonLink = typeof hasTopic === 'function' && hasTopic(question.topic)
+    ? `<button class="text-btn" data-nav="lesson/${escapeHtml(question.topic)}">Open the lesson</button>` : '';
 
+  host.innerHTML = `${heading}${topicPicker}
     <div class="predict-layout">
       <section class="predict-code" aria-label="Code to predict">
         <div class="code-panel">
-          <div class="code-panel-bar"><span>predict.c</span><span>${escapeHtml(question.difficulty || 'practice')} &middot; ${escapeHtml(question.topic)}</span></div>
-          <div class="code-scroll" tabindex="0" role="region" aria-label="Code for question ${escapeHtml(question.id)}"><pre><code>${highlightCode(question.code, 'c')}</code></pre></div>
+          <div class="code-panel-bar"><span>${escapeHtml(predictionTopicTitle(question.topic))}</span><span>${escapeHtml(question.difficulty || 'practice')}</span></div>
+          <div class="code-scroll" tabindex="0" role="region" aria-label="Code for question ${escapeHtml(question.id)}"><pre><code>${codeLinesMarkup(question.code, 'c')}</code></pre></div>
         </div>
       </section>
 
       <section class="predict-answer" aria-label="Your answer">
+        <p class="predict-session muted" id="predict-session"></p>
         <label class="field-label" for="prediction-input">What does it print?</label>
-        <input type="text" id="prediction-input" class="text-input mono-input" autocomplete="off" spellcheck="false" placeholder="e.g. 123" />
+        <textarea id="prediction-input" class="text-input mono-input predict-input" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the output. Shift+Enter adds a line."></textarea>
         <div class="button-row predict-actions">
           <button class="stitch-btn" id="prediction-check">Check answer</button>
-          <button class="text-btn" id="prediction-reveal">Reveal answer</button>
+          <button class="text-btn" id="prediction-reveal">Show output</button>
         </div>
         <div id="prediction-feedback" role="status" aria-live="polite"></div>
         <div class="button-row predict-next">
           <button class="stitch-btn secondary" id="prediction-next" data-nav="${nextRoute}">Next question</button>
-          <button class="text-btn" data-nav="lesson/${escapeHtml(question.topic)}">Open the lesson</button>
+          ${lessonLink}
         </div>
       </section>
     </div>
   `;
+  bindPicker();
+  showPredictionSession();
 
   const input = document.getElementById('prediction-input');
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       checkPredictionAnswer();
     }
@@ -122,27 +172,37 @@ function renderOutputPrediction(param) {
   input.focus({ preventScroll: true });
 }
 
-// Expected vs yours, then why. Text and icon carry the verdict, not colour alone.
+function showPredictionSession() {
+  const line = document.getElementById('predict-session');
+  if (!line) return;
+  const { answered, firstTry } = predictionSession;
+  line.textContent = answered ? `This visit: ${answered} finished, ${firstTry} right on the first check.` : '';
+}
+
+// Their prediction beside the actual output, then why. Words and icon carry the verdict, not colour alone.
 function predictionFeedbackMarkup({ ok, headline, yours, question, extra }) {
-  const mono = (text) => `<pre class="compare-out">${escapeHtml(text)}</pre>`;
+  const state = yours === null ? '' : (normalizeOutput(yours) === normalizeOutput(question.answer) ? 'match' : 'differs');
   return `
-    <div class="feedback ${ok ? 'ok' : 'bad'}">
-      <strong><span aria-hidden="true" class="material-symbols-outlined">${ok ? 'check_circle' : 'cancel'}</span>${escapeHtml(headline)}</strong>
+    <div class="feedback ${ok ? 'ok' : ''}">
+      <strong><span aria-hidden="true" class="material-symbols-outlined">${ok ? 'check_circle' : 'visibility'}</span>${escapeHtml(headline)}</strong>
       <div class="compare">
-        <div><span class="compare-label">Your output</span>${yours === null ? '<span class="compare-none">Not answered</span>' : mono(yours)}</div>
-        <div><span class="compare-label">Expected output</span>${mono(question.answer)}</div>
+        ${terminalMarkup('Your prediction', yours, state)}
+        ${terminalMarkup('Actual output', question.answer, '')}
       </div>
       <p class="compare-why">${escapeHtml(question.explanation || '')}</p>
       ${extra || ''}
     </div>`;
 }
 
-// After an answer or a reveal the question is finished: Next becomes the primary action.
+// After a correct answer or a reveal the question is finished: Next becomes the primary action.
 function finishPredictionQuestion() {
   const check = document.getElementById('prediction-check');
   const next = document.getElementById('prediction-next');
+  const input = document.getElementById('prediction-input');
+  if (input) input.disabled = true;
   if (check) { check.disabled = true; check.classList.add('secondary'); }
-  if (next) next.classList.remove('secondary');
+  if (next) { next.classList.remove('secondary'); next.focus({ preventScroll: true }); }
+  showPredictionSession();
 }
 
 function checkPredictionAnswer() {
@@ -153,15 +213,32 @@ function checkPredictionAnswer() {
 
   const result = checkOutputAnswer(input.value, question.answer);
   if (!input.value.trim()) {
-    feedback.innerHTML = `<div class="feedback bad"><strong>${escapeHtml(result.message)}</strong></div>`;
+    feedback.innerHTML = `<div class="feedback bad"><strong><span aria-hidden="true" class="material-symbols-outlined">edit</span>${escapeHtml(result.message)}</strong></div>`;
     return;
   }
-  predictionState.answered = true;
 
-  if (typeof AdaptiveEngine !== 'undefined' && AdaptiveEngine.recordAnswer) {
+  const first = predictionState.attempts === 0;
+  predictionState.attempts += 1;
+  if (first && typeof AdaptiveEngine !== 'undefined' && AdaptiveEngine.recordAnswer) {
     AdaptiveEngine.recordAnswer(question.topic, result.correct);
   }
-  const xp = predictionXpDecision(question.id, result.correct, predictionState.revealed, predictionXpAwardedIds());
+
+  if (!result.correct) {
+    // Wrong: the learner keeps the input and tries again. The actual output stays hidden until they reveal it.
+    feedback.innerHTML = `
+      <div class="feedback bad">
+        <strong><span aria-hidden="true" class="material-symbols-outlined">cancel</span>Not the same yet</strong>
+        <p>${escapeHtml(result.message)}</p>
+        ${question.hint ? `<p class="compare-why"><strong class="inline-strong">Hint:</strong> ${escapeHtml(question.hint)}</p>` : ''}
+      </div>`;
+    input.focus({ preventScroll: true });
+    return;
+  }
+
+  predictionState.answered = true;
+  predictionSession.answered += 1;
+  if (first) predictionSession.firstTry += 1;
+  const xp = predictionXpDecision(question.id, true, predictionState.revealed, predictionXpAwardedIds());
   if (xp.award) {
     addXP(5);
     try {
@@ -170,31 +247,30 @@ function checkPredictionAnswer() {
   }
 
   feedback.innerHTML = predictionFeedbackMarkup({
-    ok: result.correct,
-    headline: result.correct ? result.message : 'Not correct',
+    ok: true,
+    headline: 'Correct',
     yours: input.value,
     question,
-    extra: xp.reason ? `<p class="compare-xp">${escapeHtml(xp.reason)}</p>` : (result.correct ? '' : '<p class="compare-xp">No XP for an incorrect answer.</p>')
+    extra: xp.reason ? `<p class="compare-xp">${escapeHtml(xp.reason)}</p>` : ''
   });
-  input.disabled = true;
   finishPredictionQuestion();
 }
 
 function revealPredictionAnswer() {
+  const input = document.getElementById('prediction-input');
   const feedback = document.getElementById('prediction-feedback');
   const question = predictionState.question;
   if (!feedback || !question || predictionState.answered) return;
   predictionState.revealed = true;
   predictionState.answered = true;
+  predictionSession.answered += 1;
 
   feedback.innerHTML = predictionFeedbackMarkup({
-    ok: true,
-    headline: 'Answer revealed',
-    yours: null,
+    ok: false,
+    headline: 'Output shown',
+    yours: input && input.value.trim() ? input.value : null,
     question,
-    extra: `<p class="compare-xp">No XP is awarded for this question after revealing the answer.</p>${question.hint ? `<p class="compare-why"><strong class="inline-strong">Hint:</strong> ${escapeHtml(question.hint)}</p>` : ''}`
+    extra: `<p class="compare-xp">No XP for this question after showing the output.</p>${question.hint ? `<p class="compare-why"><strong class="inline-strong">Hint:</strong> ${escapeHtml(question.hint)}</p>` : ''}`
   });
-  const input = document.getElementById('prediction-input');
-  if (input) input.disabled = true;
   finishPredictionQuestion();
 }

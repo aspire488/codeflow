@@ -1,0 +1,9 @@
+Student 7 sits at (2, 5), total marks 240
+After move_by_value: x = 1 (unchanged)
+After move_by_pointer: x = 101
+copy.y = 99, original p.y = 2 (independent copies)
+Result: best student id 2 with total 255
+Member offsets in struct Student: id 0, seat 4, marks 12, size 24
+struct Wasteful {char; int; char}: offsets 0 4 8, size 12
+struct Packed {int; char; char}: offsets 0 4 5, size 8
+Zeroed student: id 0, marks[2] 0

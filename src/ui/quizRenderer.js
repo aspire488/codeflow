@@ -12,6 +12,15 @@ function questionsForTopic(topicId) {
   return [];
 }
 
+// Every topic that has questions, from QUIZ_DB or from its own topic.quiz.
+function quizTopicKeys() {
+  return Object.keys(typeof TOPICS_DB !== 'undefined' ? TOPICS_DB : {}).filter((key) => questionsForTopic(key).length > 0);
+}
+
+function quizSubjectName(subject) {
+  return typeof lessonSubjectName === 'function' ? lessonSubjectName(subject) : subjectLabel(subject);
+}
+
 // One quiz row: same rail row as Topics, with the best score instead of a description pair.
 function quizRowMarkup(topic, nextId) {
   const id = escapeHtml(topic.id);
@@ -28,28 +37,41 @@ function renderQuiz(topicId) {
   const host = document.getElementById('quiz-content');
   if (!host) return;
   quizSession = null;
+  bindQuizKeys();
 
-  const quizTopics = Object.keys(QUIZ_DB || {}).filter((key) => hasTopic(key) && questionsForTopic(key).length > 0);
+  const quizTopics = quizTopicKeys();
 
   if (!topicId || !hasTopic(topicId)) {
-    const next = nextUpTopic();
-    const groups = SUBJECTS.slice(1)
-      .map((s) => ({ subject: s, list: quizTopics.filter((key) => TOPICS_DB[key].subject === s.id).map((key) => ({ id: key, ...TOPICS_DB[key] })) }))
+    // The marker goes on the first quiz still to pass, and that row is always listed below.
+    const nextKey = quizTopics.find((key) => !AppState.completedTopics.includes(key)) || null;
+    const subjectIds = SUBJECTS.slice(1).map((s) => s.id);
+    quizTopics.forEach((key) => { if (!subjectIds.includes(TOPICS_DB[key].subject)) subjectIds.push(TOPICS_DB[key].subject); });
+    const groups = subjectIds
+      .map((subject) => ({ subject, list: quizTopics.filter((key) => TOPICS_DB[key].subject === subject).map((key) => ({ id: key, ...TOPICS_DB[key] })) }))
       .filter((g) => g.list.length);
-    const taken = Object.keys(AppState.quizScores).length;
+    const taken = quizTopics.filter((key) => AppState.quizScores[key]).length;
 
     host.innerHTML = `
       <div class="screen-heading">
         <div>
-          <h2 class="screen-title">Quiz center</h2>
-          <p class="screen-subtitle">${quizTopics.length ? `${quizTopics.length} quizzes. ${taken > 0 ? `${taken} taken.` : 'Every question includes an explanation.'} Score 70% or more to pass.` : 'Pick a topic.'}</p>
+          <h2 class="screen-title">Quizzes</h2>
+          <p class="screen-subtitle">${quizTopics.length ? `${pluralize(quizTopics.length, 'quiz')}${taken > 0 ? `, ${taken} taken` : ', each question with an explanation'}. Score 70% or more to pass` : 'Pick a topic'}</p>
         </div>
       </div>
-      ${quizTopics.length ? groups.map((g) => `
-        <section class="topic-group">
-          <div class="topic-group-head"><h3>${escapeHtml(g.subject.label)}</h3></div>
-          <ol class="rail">${g.list.map((t) => quizRowMarkup(t, next ? next.id : null)).join('')}</ol>
-        </section>`).join('')
+      ${quizTopics.length ? groups.map((g) => {
+        const done = g.list.filter((t) => AppState.quizScores[t.id]).length;
+        // Collapsed by subject; the group holding the next quiz starts open.
+        const open = g.list.some((t) => t.id === nextKey) || (!nextKey && g === groups[0]);
+        return `
+        <details class="topic-group quiz-group subj-${escapeHtml(g.subject)}" data-subject="${escapeHtml(g.subject)}"${open ? ' open' : ''}>
+          <summary class="topic-group-head quiz-group-head">
+            <h3>${escapeHtml(quizSubjectName(g.subject))}</h3>
+            <span class="topic-group-count">${pluralize(g.list.length, 'quiz')}, ${done} taken</span>
+            <span class="material-symbols-outlined group-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <ol class="rail">${g.list.map((t) => quizRowMarkup(t, nextKey)).join('')}</ol>
+        </details>`;
+      }).join('')
         : emptyState('No quizzes loaded', 'The quiz database did not load.', 'Back to dashboard', 'dashboard')}
     `;
     host.querySelectorAll('.rail').forEach(markRailEnds);
@@ -58,7 +80,7 @@ function renderQuiz(topicId) {
 
   const questions = questionsForTopic(topicId);
   if (!questions.length) {
-    host.innerHTML = emptyState('No quiz for this topic yet', 'This topic has a lesson but no questions yet. Try output prediction instead.', 'Output prediction', 'predict');
+    host.innerHTML = emptyState('No quiz for this topic yet', 'This topic has a lesson but no questions yet. Try predicting program output instead', 'Predict the Output', 'predict');
     return;
   }
 
@@ -76,6 +98,36 @@ function quizSegmentsMarkup(session, currentIndex) {
   }).join('')}</ol>`;
 }
 
+// Keys A to D choose an answer, Enter checks and then moves on. Ignored while typing, in a dialog or on the results.
+let quizKeysBound = false;
+function bindQuizKeys() {
+  if (quizKeysBound) return;
+  quizKeysBound = true;
+  document.addEventListener('keydown', (event) => {
+    const session = quizSession;
+    if (!session || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+    const screen = document.getElementById('quiz-screen');
+    if (!screen || !screen.classList.contains('active') || document.querySelector('.modal-overlay.active')) return;
+    const target = event.target;
+    if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const options = document.getElementById('quiz-options');
+    if (!options) return;
+
+    if (/^[a-d]$/i.test(event.key)) {
+      const button = options.querySelector(`.quiz-option[data-option="${event.key.toUpperCase().charCodeAt(0) - 65}"]`);
+      if (button && !session.answered) { event.preventDefault(); button.click(); }
+      return;
+    }
+    if (event.key !== 'Enter') return;
+    // Buttons and links keep their own Enter. A focused answer that is not chosen yet is chosen by Enter first.
+    if (target && target.closest && target.closest('a, summary, #quiz-check, #quiz-next, .text-btn, .stitch-btn')) return;
+    const focusedOption = target && target.closest ? target.closest('.quiz-option') : null;
+    if (focusedOption && !session.answered && Number(focusedOption.getAttribute('data-option')) !== session.selected) return;
+    event.preventDefault();
+    document.getElementById(session.answered ? 'quiz-next' : 'quiz-check').click();
+  });
+}
+
 function renderQuizQuestion() {
   const host = document.getElementById('quiz-content');
   const session = quizSession;
@@ -87,7 +139,7 @@ function renderQuizQuestion() {
 
   host.innerHTML = `
     <div class="quiz-head">
-      <button class="text-btn quiz-back" data-nav="quiz"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span>Quiz center</button>
+      <button class="text-btn quiz-back" data-nav="quiz"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span>Quizzes</button>
       <h2 class="screen-title">${escapeHtml(topic ? topic.title : session.topicId)}</h2>
       <p class="quiz-count">Question ${session.index + 1} of ${total}<span class="quiz-score"> &middot; ${session.score} correct so far</span></p>
       ${quizSegmentsMarkup(session, session.index)}
@@ -106,6 +158,7 @@ function renderQuizQuestion() {
       <div class="button-row quiz-actions">
         <button class="stitch-btn" id="quiz-check">Check answer</button>
         <button class="stitch-btn" id="quiz-next" hidden>${session.index < total - 1 ? 'Next question' : 'See results'}</button>
+        <span class="quiz-keys faint">Press A to ${String.fromCharCode(64 + question.options.length)} to choose, Enter to check.</span>
       </div>
     </section>
   `;
@@ -130,7 +183,7 @@ function renderQuizQuestion() {
     if (session.answered) return;
     if (session.selected < 0) {
       document.getElementById('quiz-feedback').innerHTML =
-        '<div class="feedback bad"><strong>Pick an answer first</strong>Choose one of the options above.</div>';
+        '<div class="feedback bad"><strong><span aria-hidden="true" class="material-symbols-outlined">info</span>Pick an answer first</strong>Choose one of the options above.</div>';
       return;
     }
 
@@ -181,6 +234,7 @@ function renderQuizQuestion() {
   });
 
   document.getElementById('quiz-next').addEventListener('click', () => {
+    if (!session.answered) return;
     if (session.index < session.questions.length - 1) {
       session.index += 1;
       session.selected = -1;
@@ -225,7 +279,6 @@ function renderQuizResult() {
     : 'No XP yet: score 70% or more to earn it';
   const bestNote = prior && prior.percentage > percentage ? `Best score kept: ${prior.percentage}%` : '';
 
-  const missed = session.answers.filter((answer) => !answer.isCorrect);
   const topic = TOPICS_DB[session.topicId];
   const upcoming = nextTopicKey(session.topicId);
   const id = escapeHtml(session.topicId);
@@ -236,35 +289,36 @@ function renderQuizResult() {
     : passed
       ? '<a class="stitch-btn" href="#topics">Back to topics</a>'
       : `<button class="stitch-btn" ${retake}><span aria-hidden="true" class="material-symbols-outlined">refresh</span>Retake quiz</button>`;
+  const wrongCount = total - session.score;
 
   host.innerHTML = `
-    <section class="result-card">
-      <button class="text-btn quiz-back" data-nav="quiz"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span>Quiz center</button>
+    <section class="result-card ${passed ? 'is-passed' : 'is-failed'}">
+      <button class="text-btn quiz-back" data-nav="quiz"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span>Quizzes</button>
       <p class="result-topic">${escapeHtml(topic ? topic.title : session.topicId)}</p>
       <h2 class="screen-title" id="quiz-result-title" tabindex="-1">${passed ? 'Passed' : 'Not passed yet'}</h2>
-      <div class="result-score" aria-label="${session.score} of ${total} correct">${session.score}/${total}</div>
+      <div class="result-score" aria-label="${session.score} of ${total} correct"><span class="result-got">${session.score}</span><span class="result-of">/${total}</span></div>
       ${quizSegmentsMarkup(session, -1)}
       <p class="result-line">${percentage}% correct. Pass mark is 70%.</p>
       <p class="result-xp"><span aria-hidden="true" class="material-symbols-outlined">${firstPass ? 'bolt' : 'info'}</span>${escapeHtml(xpNote)}${bestNote ? `. ${escapeHtml(bestNote)}` : ''}</p>
       <div class="button-row result-actions">
-        ${primary}
+        <span class="next-action"><span class="marker-glyph" aria-hidden="true"></span>${primary}</span>
         ${passed ? `<button class="text-btn" ${retake}>Retake quiz</button>` : `<button class="text-btn" data-nav="lesson/${id}">Review the lesson</button>`}
         <button class="text-btn" data-nav="progress">View progress</button>
       </div>
     </section>
-    ${missed.length ? `
-      <section class="quiz-review">
-        <h3 class="section-title">${missed.length === 1 ? '1 question to review' : `${missed.length} questions to review`}</h3>
-        <ol class="review-list">
-          ${missed.map((answer) => `
-            <li class="review-item">
-              <p class="review-q">${escapeHtml(answer.question)}</p>
-              <p class="review-line wrong"><span aria-hidden="true" class="material-symbols-outlined">cancel</span><span><span class="review-tag">Your answer:</span> ${escapeHtml(answer.options[answer.selected])}</span></p>
-              <p class="review-line correct"><span aria-hidden="true" class="material-symbols-outlined">check_circle</span><span><span class="review-tag">Correct answer:</span> ${escapeHtml(answer.options[answer.correct])}</span></p>
-              ${answer.explanation ? `<p class="review-why">${escapeHtml(answer.explanation)}</p>` : ''}
-            </li>`).join('')}
-        </ol>
-      </section>` : ''}
+    <section class="quiz-review">
+      <h3 class="section-title">Your answers</h3>
+      <p class="muted">${wrongCount === 0 ? 'Every question was right.' : `${wrongCount === 1 ? '1 question' : `${wrongCount} questions`} to look at again.`}</p>
+      <ol class="review-list">
+        ${session.answers.map((answer, index) => `
+          <li class="review-item ${answer.isCorrect ? 'is-right' : 'is-miss'}">
+            <p class="review-q"><span class="review-n">${index + 1}</span>${escapeHtml(answer.question)}</p>
+            <p class="review-line ${answer.isCorrect ? 'correct' : 'wrong'}"><span aria-hidden="true" class="material-symbols-outlined">${answer.isCorrect ? 'check_circle' : 'cancel'}</span><span><span class="review-tag">Your answer:</span> ${escapeHtml(answer.options[answer.selected])}</span></p>
+            ${answer.isCorrect ? '' : `<p class="review-line correct"><span aria-hidden="true" class="material-symbols-outlined">check_circle</span><span><span class="review-tag">Correct answer:</span> ${escapeHtml(answer.options[answer.correct])}</span></p>`}
+            ${answer.explanation ? `<p class="review-why">${escapeHtml(answer.explanation)}</p>` : ''}
+          </li>`).join('')}
+      </ol>
+    </section>
   `;
   const heading = document.getElementById('quiz-result-title');
   if (heading) heading.focus({ preventScroll: true });

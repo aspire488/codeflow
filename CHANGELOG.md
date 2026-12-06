@@ -2,6 +2,43 @@
 
 All notable changes to CodeFlow are documented here.
 
+## [1.3.0] - unreleased
+
+Includes the unreleased 1.2 redesign ("Execution": program-counter marker, memory-map progress) and the first part of the DSA-in-C track, then an "unslop" design pass and a full functional audit. Three critic agents and three tester agents reviewed the build; every confirmed bug below has a regression test.
+
+### Changed
+
+- **Colour**: dark canvas desaturated to ink `#0f1220`; three distinct text roles; links are underlined text instead of lavender. Marigold is used only by the program-counter triangle (next line, next lesson, current nav item).
+- **Light theme** is paper and ink (`#f3f0e8` page, `#211d16` text) with code panels kept dark, instead of white and black.
+- **Primary button** is an off-white key (ink key in light mode) with the same pressed edge.
+- **Type**: weights capped at 600, no italics, one lesson column width.
+- **Navigation** renamed and regrouped: Topics, Progress (under Learn), Quizzes, Predict the Output, Review Mistakes, Challenge Path, C Visualizer, DSA Visualizer, Code Structure, Study Assistant. Old routes and deep links still work. The permanent "Lessons" item is replaced by the dashboard's Continue action.
+- **First run** shows what CodeFlow is and how progress is counted, instead of zero XP, 0% and empty stat tiles. The XP chip appears once there is XP.
+- Topic and quiz lists collapse by subject; search opens matching groups.
+- Dashboard code runs to the end and prints its real output; lessons show their program's output under the code.
+- Lesson "Line by line" notes point at and highlight the code line they explain.
+- Challenge Path collapses locked stages into one line.
+
+### Fixed
+
+- DSA `predict` data crash on every page load, which also dropped the "Dynamic memory" lesson.
+- 7 of 8 DSA Foundations lessons showed no C code or output: compiled code map regenerated, all 8 programs verified with gcc.
+- DSA Visualizer: lesson links that fell back to C lesson 1, `#lab/__proto__`, validation errors under the wrong field, highlight lines past the end of the code.
+- C Visualizer and Code Structure scrolled sideways on phones.
+- Predict the Output: `cond-switch-1` expected "TwoThree"; the program prints "Two Three". All 38 answers verified with gcc.
+- Review Mistakes could never clear a topic after two wrong answers.
+- Challenge Path stage 1 marked "Exit the loop" wrong when the app asked for it.
+- Code Structure missed one-line code, `+=`, `==`, `switch`, `do`, and several function signatures; prose no longer reads as code.
+- Study Assistant answered "explain for loop" with an unrelated reply.
+- Walkthroughs for bubble sort, star pattern and student struct disagreed with the real program; data types had none.
+- "81 quizs"; 29 one-question quizzes (now 3 questions each).
+- No skip link and first Tab landed in content; unknown lesson ids silently opened C lesson 1.
+- `dsaLesson.js` was not cached for offline use.
+
+### Hidden until 1.4
+
+- DSA modules 2 to 11 and the DSA arena. Their lessons are held back rather than shown empty.
+
 ## [1.1.0] - 2026-11-01
 
 Rebuilt and refined; deployment verification is separate.

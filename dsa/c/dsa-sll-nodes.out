@@ -1,0 +1,10 @@
+Manual chain: 1 2 3
+List: 10 20 30 40
+Result: 4
+First 10, last 40
+List: 7
+Result: 1
+First 7, last 7
+List: (empty)
+Result: 0
+Empty list count: 0

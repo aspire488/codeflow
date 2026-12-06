@@ -1,0 +1,15 @@
+Undirected graph: 6 vertices, 4 edges
+degree of A = 2
+degree of B = 2
+degree of C = 2
+degree of D = 1
+degree of E = 1
+degree of F = 0
+Components: 3, so the graph is disconnected
+Acyclic: no
+A: in 1, out 1
+B: in 1, out 1
+C: in 1, out 2
+D: in 1, out 0
+Weighted graph, sum of all edge weights = 10
+Three vertices, no edges: 3 components

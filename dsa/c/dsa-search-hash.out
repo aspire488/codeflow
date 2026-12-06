@@ -1,0 +1,11 @@
+Slots: 22 44 13 35 3 33 _ _ _ _ _
+Looking for 3, which hashes to slot 3
+Result: 4
+Probes: 2
+Looking for 14, which hashes to slot 3
+Result: -1
+Probes: 4
+Looking for 22, which hashes to slot 0
+Result: 0
+Probes: 1
+Inserting 22 again accepted: no

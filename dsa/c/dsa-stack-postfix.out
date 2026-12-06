@@ -1,0 +1,24 @@
+Infix: a+b*c
+read 'a' -> output "a"
+  stack: []
+read '+' -> output "a"
+  stack: [+]
+read 'b' -> output "ab"
+  stack: [+]
+read '*' -> output "ab"
+  stack: [+ *]
+read 'c' -> output "abc"
+  stack: [+ *]
+Result: abc*+
+Infix: (a+b)*c
+Result: ab+c*
+Infix: a-b-c
+Result: ab-c-
+Infix: a^b^c
+Result: abc^^
+Infix: a+b*(c^d-e)
+Result: abcd^e-*+
+Infix: (a+b
+Result: invalid
+Infix: a+b)
+Result: invalid

@@ -112,6 +112,55 @@ const KNOWLEDGE_BASE = {
     }
   },
 
+  // Specific C entries. When the input names several, the one whose terms match the most text wins,
+  // so "explain for loop" never falls through to the generic C overview. Skipped when the user names
+  // HTML, CSS or JavaScript, whose own entries answer instead.
+  topics: [
+    {
+      id: 'do-while',
+      terms: ['do while loop', 'do-while loop', 'do while', 'do-while', 'dowhile'],
+      answer: "A do-while loop runs its body first and checks the condition afterwards, so the body always runs at least once: do { scanf(\"%d\", &n); } while (n <= 0); Note the semicolon after the closing parenthesis. A plain while loop checks first and may run zero times."
+    },
+    {
+      id: 'while',
+      terms: ['while loop', 'while statement'],
+      answer: "A while loop repeats its body as long as its condition is true. The condition is checked before every pass, so the body can run zero times: while (x < 100) { x = x * 2; } Something inside the loop must change what the condition tests, otherwise it never ends."
+    },
+    {
+      id: 'for',
+      terms: ['for loop', 'for-loop', 'for statement'],
+      answer: "A for loop repeats a block a set number of times. Its parentheses hold three parts separated by semicolons: for (int i = 0; i < 5; i++) { ... } The first part runs once, the condition is checked before every pass (the loop ends when it is false), and the update i++ runs after each pass. Starting at 0 with i < 5 gives exactly 5 passes."
+    },
+    {
+      id: 'break-continue',
+      terms: ['break statement', 'continue statement', 'break and continue', 'continue and break', 'break or continue', 'break keyword', 'continue keyword', 'break out of'],
+      bare: ['break', 'continue'],
+      answer: "break leaves the nearest enclosing loop or switch immediately. continue skips the rest of the current pass and moves on to the next one: in a for loop the update step still runs, in a while loop the condition is checked again. Both only affect the innermost loop they are in."
+    },
+    {
+      id: 'switch',
+      terms: ['switch statement', 'switch case', 'switch'],
+      bare: ['switch'],
+      answer: "switch compares one integer or char value against case labels and jumps to the match: case 1: ... break; Without break, execution falls through into the next case, a classic bug. default: runs when no case matches. switch cannot test strings or ranges."
+    },
+    {
+      id: 'if-else',
+      terms: ['if else', 'if-else', 'else if', 'if statement', 'if condition'],
+      bare: ['if'],
+      answer: "if runs a block only when its condition is true; else runs when it is false, and else if chains further tests checked from top to bottom, where only the first true branch runs. In C any non-zero value counts as true. A common mistake is writing = (assignment) instead of == (comparison) in the condition."
+    },
+    {
+      id: 'arrays',
+      terms: ['array', 'array in c', 'c array'],
+      answer: "An array in C is a fixed-size run of elements of one type: int a[5] = {1, 2, 3, 4, 5}; Indexes start at 0, so the last valid index is 4. C does not check bounds: reading or writing a[5] is undefined behaviour and a common cause of crashes. Passed to a function, an array becomes a pointer to its first element, so pass the length too."
+    },
+    {
+      id: 'functions',
+      terms: ['function', 'function prototype', 'return type'],
+      answer: "A C function has a return type, a name, parameters and a body: int add(int a, int b) { return a + b; } Use void when nothing is returned. Arguments are passed by value (copies), so to change the caller's variable pass its address with a pointer. If a function is defined after it is used, declare a prototype first."
+    }
+  ],
+
   // Common programming concepts
   concepts: {
     variables: [
@@ -221,6 +270,10 @@ const KNOWLEDGE_BASE = {
     const defined = this.defineTerm(input);
     if (defined) return defined;
 
+    // A specific C topic beats greetings, motivation and the generic overview, even inside a long message.
+    const specific = this.matchTopic(input);
+    if (specific) return specific;
+
     // Check for greetings
     if (this.isGreeting(input)) {
       return this.getRandomResponse(this.greetings);
@@ -294,7 +347,20 @@ const KNOWLEDGE_BASE = {
       const topic = Object.keys(data.responses).find(k => k !== 'basics' && stem(k) === term);
       if (topic) return data.responses[topic][0];
     }
-    return null;
+    const topic = this.topics.find(tp => (tp.bare || []).some(b => stem(b) === term));
+    return topic ? topic.answer : null;
+  },
+
+  // The topic whose terms cover the most of the input (longer terms are more specific), or null.
+  matchTopic: function(input) {
+    const named = Object.entries(this.subjects).some(([key, data]) => key !== 'c' && data.names.some(n => this.has(input, n)));
+    if (named) return null;
+    let best = null, bestScore = 0;
+    for (const topic of this.topics) {
+      const score = topic.terms.filter(term => this.has(input, term)).reduce((sum, term) => sum + term.length, 0);
+      if (score > bestScore) { best = topic; bestScore = score; }
+    }
+    return best ? best.answer : null;
   },
 
   isGreeting: function(input) {

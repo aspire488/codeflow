@@ -1,0 +1,20 @@
+Looking for 23 in 10 elements
+Result: 5
+Comparisons: 3
+Deepest call: 3
+Looking for 7 in 10 elements
+Result: -1
+Comparisons: 3
+Deepest call: 4
+Looking for 16 in 10 elements
+Result: 4
+Comparisons: 1
+Deepest call: 1
+Looking for 5 in 1 elements
+Result: -1
+Comparisons: 1
+Deepest call: 2
+Looking for 5 in 0 elements
+Result: -1
+Comparisons: 0
+Deepest call: 1

@@ -1,0 +1,8 @@
+Table of 7:
+insert 10 -> placed in slot 3
+insert 17 -> placed in slot 2
+insert 24 -> placed in slot 4
+insert 31 -> placed in slot 5
+search 31 -> found in slot 5
+Load factor: 4/7
+Result: - - 17 10 24 31 -

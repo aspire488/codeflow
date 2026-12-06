@@ -927,6 +927,616 @@ const QUIZ_DB = {
       correct: 1,
       explanation: "Event bubbling propagates from target element up to parent elements."
     }
+  ],
+
+  // PROGRAM PRACTICE QUIZZES (v1.3: three questions each; the first is the lesson original)
+  "data-types": [
+    {
+      question: "How many bytes does int typically occupy?",
+      options: ["1", "2", "4", "8"],
+      correct: 2,
+      explanation: "int is typically 4 bytes (32 bits) on modern systems."
+    },
+    {
+      question: "What does sizeof(char) evaluate to?",
+      options: ["1", "2", "4", "It depends on the platform"],
+      correct: 0,
+      explanation: "sizeof(char) is always 1 by definition. The sizes of the other types, such as int and double, can vary by platform."
+    },
+    {
+      question: "Which of these is a derived type rather than a primitive type?",
+      options: ["int", "An array", "float", "void"],
+      correct: 1,
+      explanation: "Arrays, pointers and structures are derived types built from the primitive types int, float, char, double and void."
+    }
+  ],
+
+  "nested-loops": [
+    {
+      question: "Time complexity of two nested for loops?",
+      options: ["O(n)", "O(n²)", "O(log n)", "O(2^n)"],
+      correct: 1,
+      explanation: "Two nested loops give O(n²) time complexity."
+    },
+    {
+      question: "What does the second row of the lesson program print?",
+      options: ["1 2 3", "2 3 4", "2 4 6", "3 6 9"],
+      correct: 2,
+      explanation: "In the second row i is 2, so the inner loop prints 2 * 1, 2 * 2 and 2 * 3, which is 2 4 6."
+    },
+    {
+      question: "An outer loop runs 4 times and the inner loop runs 5 times for each outer pass. How many times does the inner body execute in total?",
+      options: ["9", "20", "5", "4"],
+      correct: 1,
+      explanation: "The inner body runs once per inner pass for every outer pass, so 4 * 5 = 20 times."
+    }
+  ],
+
+  "pointer-functions": [
+    {
+      question: "Function pointer syntax?",
+      options: ["int *ptr()", "int (*ptr)()", "int ptr()", "*int ptr()"],
+      correct: 1,
+      explanation: "int (*ptr)() declares pointer to function returning int."
+    },
+    {
+      question: "What does the lesson program print?",
+      options: ["5 + 3 = 8 then 5 - 3 = 2", "5 + 3 = 2 then 5 - 3 = 8", "5 + 3 = 8 then 5 - 3 = 8", "Nothing, it does not compile"],
+      correct: 0,
+      explanation: "operation first points to add, so operation(5, 3) returns 8. After operation = subtract it returns 2."
+    },
+    {
+      question: "What does the line operation = add; do?",
+      options: ["Calls add and stores the result in operation", "Copies the body of add into operation", "Stores the address of add in operation without calling it", "Declares a new function named add"],
+      correct: 2,
+      explanation: "A function name without parentheses is the function address. The call only happens when you write operation(5, 3)."
+    }
+  ],
+
+  "file-functions": [
+    {
+      question: "fgetc() returns what type?",
+      options: ["char", "int", "void", "string"],
+      correct: 1,
+      explanation: "fgetc() returns int to accommodate EOF (-1) value."
+    },
+    {
+      question: "Which pair of functions is used for binary file I/O?",
+      options: ["fgetc() and fputc()", "fgets() and fputs()", "fread() and fwrite()", "fscanf() and fprintf()"],
+      correct: 2,
+      explanation: "fread() and fwrite() move raw bytes, so they are used for binary data. The other pairs work on characters, strings or formatted text."
+    },
+    {
+      question: "What does the lesson program print?",
+      options: ["File contents: Hi", "File contents: !iH", "File contents: H", "File contents: Hi!"],
+      correct: 3,
+      explanation: "fputc() writes H, i and ! to chars.txt. fgetc() then reads them back in the same order until EOF."
+    }
+  ],
+
+  "fibonacci-iterative": [
+    {
+      question: "First two Fibonacci numbers?",
+      options: ["0, 0", "1, 1", "0, 1", "1, 2"],
+      correct: 2,
+      explanation: "Fibonacci sequence starts with 0, 1"
+    },
+    {
+      question: "If the user enters 7, what does the program print?",
+      options: ["1 1 2 3 5 8 13", "0 1 1 2 3 5 8", "0 1 2 3 5 8 13", "0 1 1 2 3 5"],
+      correct: 1,
+      explanation: "The first term is 0 and the second is 1, and each later term is the sum of the previous two. Seven terms give 0 1 1 2 3 5 8."
+    },
+    {
+      question: "What is the time complexity of the iterative version for n terms?",
+      options: ["O(2^n)", "O(log n)", "O(n)", "O(n²)"],
+      correct: 2,
+      explanation: "The loop runs n times and does a constant amount of work each time, so the cost is O(n)."
+    }
+  ],
+
+  "fibonacci-recursive": [
+    {
+      question: "Base cases for Fibonacci recursion?",
+      options: ["fib(1)=1, fib(2)=1", "fib(0)=0, fib(1)=1", "fib(1)=1, fib(1)=2", "fib(0)=1, fib(1)=1"],
+      correct: 1,
+      explanation: "fib(0)=0, fib(1)=1 are the standard base cases"
+    },
+    {
+      question: "What does fibonacci(5) return?",
+      options: ["3", "5", "8", "13"],
+      correct: 1,
+      explanation: "The sequence is 0, 1, 1, 2, 3, 5, so fibonacci(5) is 5."
+    },
+    {
+      question: "Why is the recursive version slow for large n?",
+      options: ["It reads the input twice", "It recomputes the same values many times, so the time grows exponentially", "It always prints the whole series", "It uses a loop inside every call"],
+      correct: 1,
+      explanation: "fibonacci(n-1) and fibonacci(n-2) repeat a lot of work, so the number of calls grows roughly as O(2^n)."
+    }
+  ],
+
+  "factorial-iterative": [
+    {
+      question: "What is 5!?",
+      options: ["120", "60", "24", "720"],
+      correct: 0,
+      explanation: "5! = 5 × 4 × 3 × 2 × 1 = 120"
+    },
+    {
+      question: "Why does factorial start at 1 and not 0?",
+      options: ["A starting value of 0 would make every product 0", "C does not allow a variable to start at 0", "Because 0! is 0", "The loop would run one time too few"],
+      correct: 0,
+      explanation: "The loop multiplies factorial by i on each pass. Starting at 0 would leave the result at 0 for every n."
+    },
+    {
+      question: "Why is factorial declared as long long rather than int?",
+      options: ["scanf requires it", "Factorials grow very quickly and overflow int for small n", "int cannot hold positive numbers", "It makes the loop faster"],
+      correct: 1,
+      explanation: "13! is 6227020800, which does not fit in a 32-bit int, but it does fit in a long long."
+    }
+  ],
+
+  "factorial-recursive": [
+    {
+      question: "Base case for factorial recursion?",
+      options: ["factorial(1) = 1", "factorial(0) = 1", "factorial(1) = 0", "factorial(0) = 0"],
+      correct: 1,
+      explanation: "0! = 1 is the base case for factorial"
+    },
+    {
+      question: "What does factorial(4) return?",
+      options: ["10", "16", "24", "120"],
+      correct: 2,
+      explanation: "factorial(4) = 4 * 3 * 2 * 1 = 24."
+    },
+    {
+      question: "What happens if the base case is removed?",
+      options: ["The function returns 0", "The function returns 1", "The compiler reports an error", "The calls never stop and the stack eventually overflows"],
+      correct: 3,
+      explanation: "Without the base case each call makes another call, forever. The stack fills up and the program crashes."
+    }
+  ],
+
+  "prime-check": [
+    {
+      question: "Is 1 a prime number?",
+      options: ["Yes", "No", "Sometimes", "Depends"],
+      correct: 1,
+      explanation: "1 is not prime because it has only one positive divisor (itself)"
+    },
+    {
+      question: "Why does the loop only need to run while i * i <= n?",
+      options: ["Every composite number has a factor no larger than its square root", "Squares are always composite", "It avoids using the % operator", "Numbers above the square root are always prime"],
+      correct: 0,
+      explanation: "If n has a factor larger than its square root, it also has a matching factor smaller than the square root, which was already tested."
+    },
+    {
+      question: "What does the program print for an input of 49?",
+      options: ["49 is prime", "49 is not prime", "Nothing, the loop never runs", "The program crashes"],
+      correct: 1,
+      explanation: "For i = 5 the loop checks 49 % 5 and 49 % 7. Since 49 % 7 is 0, isPrime returns 0."
+    }
+  ],
+
+  "palindrome-number": [
+    {
+      question: "What is reverse of 123?",
+      options: ["321", "132", "213", "231"],
+      correct: 0,
+      explanation: "123 reversed is 321"
+    },
+    {
+      question: "What does the program print for an input of 120?",
+      options: ["120 is palindrome", "021 is palindrome", "120 is not palindrome", "The program crashes"],
+      correct: 2,
+      explanation: "The digits of 120 reverse to 021, which is the number 21. Since 21 is not 120, the number is not a palindrome."
+    },
+    {
+      question: "Why is n copied into original before the loop?",
+      options: ["scanf cannot read into reverse", "The loop changes n until it becomes 0, so the original value is needed for the comparison", "To make the loop run faster", "Because n is a constant"],
+      correct: 1,
+      explanation: "The loop does n /= 10 until n is 0. The copy keeps the input so it can be compared with reverse afterwards."
+    }
+  ],
+
+  "palindrome-string": [
+    {
+      question: "Is 'radar' a palindrome?",
+      options: ["Yes", "No", "Sometimes", "Depends on case"],
+      correct: 0,
+      explanation: "'radar' reads the same forwards and backwards"
+    },
+    {
+      question: "Why does the loop only run while i < length / 2?",
+      options: ["The second half of the string is never read", "Each pass compares a pair, so half the length covers all pairs", "It stops the loop at the first match", "strlen counts only half the characters"],
+      correct: 1,
+      explanation: "Each pass compares str[i] with its mirror str[length - 1 - i]. After length / 2 passes every pair has been checked."
+    },
+    {
+      question: "What does the lesson program print for the input Level?",
+      options: ["Level is palindrome", "Level is not palindrome", "level is palindrome", "The program crashes"],
+      correct: 1,
+      explanation: "The comparison is case sensitive, so the first L and the last l do not match."
+    }
+  ],
+
+  "armstrong-number": [
+    {
+      question: "Is 153 an Armstrong number?",
+      options: ["Yes", "No", "Maybe", "Depends"],
+      correct: 0,
+      explanation: "153 = 1³ + 5³ + 3³ = 1 + 125 + 27 = 153"
+    },
+    {
+      question: "Which of these numbers is an Armstrong number?",
+      options: ["123", "124", "150", "370"],
+      correct: 3,
+      explanation: "370 = 3³ + 7³ + 0³ = 27 + 343 + 0 = 370. The other three do not equal the sum of the cubes of their digits."
+    },
+    {
+      question: "Why does the program count the digits first?",
+      options: ["The exponent used for each digit is the number of digits", "It needs the count to size an array", "The count is the final answer", "The loop would not stop without it"],
+      correct: 0,
+      explanation: "Each digit is raised to the power of the number of digits, so the count must be known before the sum is built."
+    }
+  ],
+
+  "sum-of-digits": [
+    {
+      question: "Sum of digits of 123?",
+      options: ["6", "5", "4", "3"],
+      correct: 0,
+      explanation: "1 + 2 + 3 = 6"
+    },
+    {
+      question: "What does the program print for an input of 9045?",
+      options: ["Sum of digits: 18", "Sum of digits: 9045", "Sum of digits: 14", "Sum of digits: 4590"],
+      correct: 0,
+      explanation: "9 + 0 + 4 + 5 = 18."
+    },
+    {
+      question: "What is the value of n after n /= 10 when n is 482?",
+      options: ["2", "48", "4", "48.2"],
+      correct: 1,
+      explanation: "Integer division drops the last digit, so 482 / 10 is 48."
+    }
+  ],
+
+  "reverse-number": [
+    {
+      question: "Reverse of 123?",
+      options: ["321", "132", "213", "231"],
+      correct: 0,
+      explanation: "123 reversed is 321"
+    },
+    {
+      question: "What does the program print for an input of 1200?",
+      options: ["Reversed number: 0021", "Reversed number: 21", "Reversed number: 12", "Reversed number: 1200"],
+      correct: 1,
+      explanation: "The loop builds 0, 0, 2 and then 21. An int cannot keep leading zeros, so the result is 21."
+    },
+    {
+      question: "With n = 123, what are reverse and n after the first pass of the loop?",
+      options: ["reverse = 3 and n = 12", "reverse = 1 and n = 23", "reverse = 3 and n = 123", "reverse = 12 and n = 3"],
+      correct: 0,
+      explanation: "remainder is 123 % 10 = 3, reverse becomes 0 * 10 + 3 = 3, and n becomes 12."
+    }
+  ],
+
+  "matrix-addition": [
+    {
+      question: "Can you add 2x3 and 3x2 matrices?",
+      options: ["Yes", "No", "Sometimes", "Depends"],
+      correct: 1,
+      explanation: "Matrix addition requires same dimensions (rows × columns)"
+    },
+    {
+      question: "Which statement computes the element at row i and column j of the sum matrix?",
+      options: ["sum[i][j] = matrix1[i][j] * matrix2[i][j];", "sum[i][j] = matrix1[i][j] + matrix2[j][i];", "sum[i][j] = matrix1[i][j] + matrix2[i][j];", "sum[i] = matrix1[i] + matrix2[i];"],
+      correct: 2,
+      explanation: "Addition works element by element, so each result uses the same row and column in both inputs."
+    },
+    {
+      question: "What does the program print when [[1, 2], [3, 4]] and [[5, 6], [7, 8]] are added?",
+      options: ["6 8 then 10 12", "5 12 then 21 32", "6 8 then 12 10", "4 4 then 4 4"],
+      correct: 0,
+      explanation: "1 + 5 = 6, 2 + 6 = 8, 3 + 7 = 10 and 4 + 8 = 12."
+    }
+  ],
+
+  "matrix-multiplication": [
+    {
+      question: "For 2x3 and 3x4 matrices, result dimensions?",
+      options: ["2x3", "3x4", "2x4", "4x2"],
+      correct: 2,
+      explanation: "Matrix multiplication: (2x3) * (3x4) = (2x4)"
+    },
+    {
+      question: "What does the program print when both matrices are 2x3?",
+      options: ["It prints a 2x3 result", "It prints a 3x3 result", "Matrix multiplication not possible", "It prints a 2x2 result"],
+      correct: 2,
+      explanation: "The first matrix has 3 columns and the second has 2 rows. Since c1 is not equal to r2, the program prints the message and returns 1."
+    },
+    {
+      question: "What does the program print as the product of [[1, 2], [3, 4]] and [[5, 6], [7, 8]]?",
+      options: ["5 12 then 21 32", "19 22 then 43 50", "6 8 then 10 12", "23 34 then 31 46"],
+      correct: 1,
+      explanation: "Row 1 is 1*5 + 2*7 = 19 and 1*6 + 2*8 = 22. Row 2 is 3*5 + 4*7 = 43 and 3*6 + 4*8 = 50."
+    }
+  ],
+
+  "linear-search": [
+    {
+      question: "Time complexity of linear search?",
+      options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+      correct: 2,
+      explanation: "Linear search checks each element once, so O(n)"
+    },
+    {
+      question: "What does linearSearch return when the key is not in the array?",
+      options: ["0", "-1", "n", "The index of the last element"],
+      correct: 1,
+      explanation: "The function only returns inside the loop on a match. After the loop it returns -1 to show the key was not found."
+    },
+    {
+      question: "What does the lesson program print for the array {10, 20, 30, 40, 50} and key 30?",
+      options: ["Element found at index 3", "Element found at index 2", "Element found at index 30", "Element not found"],
+      correct: 1,
+      explanation: "Indexes start at 0, so 30 is at index 2."
+    }
+  ],
+
+  "binary-search": [
+    {
+      question: "Binary search requires array to be?",
+      options: ["Sorted", "Reverse sorted", "Random", "Empty"],
+      correct: 0,
+      explanation: "Binary search requires the array to be sorted"
+    },
+    {
+      question: "Which mid values are examined when searching for 40 in {10, 20, 30, 40, 50}?",
+      options: ["2 then 3", "3 only", "1 then 3", "2 then 4"],
+      correct: 0,
+      explanation: "The first mid is 2 and arr[2] is 30, which is less than 40, so left becomes 3. The next mid is 3 and arr[3] is 40."
+    },
+    {
+      question: "Why is mid written as left + (right - left) / 2 and not (left + right) / 2?",
+      options: ["It is faster to compute", "It avoids overflow of left + right for very large indexes", "It rounds mid up", "It lets the array be unsorted"],
+      correct: 1,
+      explanation: "Adding left and right can exceed the largest int for huge arrays. left + (right - left) / 2 gives the same middle without that risk."
+    }
+  ],
+
+  "bubble-sort": [
+    {
+      question: "Time complexity of bubble sort?",
+      options: ["O(n)", "O(n log n)", "O(n²)", "O(2^n)"],
+      correct: 2,
+      explanation: "Bubble sort uses nested loops, giving O(n²) complexity"
+    },
+    {
+      question: "What does the array {64, 34, 25, 12, 22} look like after the first pass?",
+      options: ["12 22 25 34 64", "34 25 12 22 64", "34 64 25 12 22", "64 34 25 12 22"],
+      correct: 1,
+      explanation: "The first pass carries 64 along to the end by repeated swaps, leaving 34 25 12 22 64."
+    },
+    {
+      question: "Why does the inner loop stop at j < n - i - 1?",
+      options: ["The array has n - i elements", "The last i elements are already in their final place", "arr[j + 1] would be read twice otherwise", "The first i elements are already sorted"],
+      correct: 1,
+      explanation: "Each pass moves the next largest element to the end, so after i passes the last i elements need no more comparisons."
+    }
+  ],
+
+  "selection-sort": [
+    {
+      question: "How many swaps in worst case for selection sort?",
+      options: ["n", "n-1", "n²", "1"],
+      correct: 1,
+      explanation: "Selection sort performs at most n-1 swaps (one per pass)"
+    },
+    {
+      question: "What does {64, 25, 12, 22, 11} look like after the first pass?",
+      options: ["11 12 22 25 64", "11 25 12 22 64", "25 12 22 11 64", "12 25 64 22 11"],
+      correct: 1,
+      explanation: "The smallest value, 11, is at index 4. It is swapped with the element at index 0, which gives 11 25 12 22 64."
+    },
+    {
+      question: "What does minIndex hold during the inner loop?",
+      options: ["The smallest value found so far", "The index of the smallest value found so far in the unsorted part", "The index of the last element", "The number of swaps made"],
+      correct: 1,
+      explanation: "minIndex starts at i and is updated to j whenever arr[j] is smaller than arr[minIndex]."
+    }
+  ],
+
+  "string-reverse": [
+    {
+      question: "Reverse of 'hello'?",
+      options: ["hello", "olleh", "lleho", "ohell"],
+      correct: 1,
+      explanation: "h->o, e->l, l->l, l->e, o->h = 'olleh'"
+    },
+    {
+      question: "How many swaps does reverseString perform on \"hello\"?",
+      options: ["5", "3", "2", "1"],
+      correct: 2,
+      explanation: "It swaps positions 0 and 4, then 1 and 3. After that i and j are both 2, so the loop stops. That is 2 swaps."
+    },
+    {
+      question: "What is the starting value of j in reverseString?",
+      options: ["length", "length - 1", "length / 2", "0"],
+      correct: 1,
+      explanation: "Indexes start at 0, so the last character is at length - 1. Index length holds the null character."
+    }
+  ],
+
+  "vowel-count": [
+    {
+      question: "Vowels in 'education'?",
+      options: ["4", "5", "6", "7"],
+      correct: 1,
+      explanation: "e,u,a,i,o = 5 vowels"
+    },
+    {
+      question: "What does the program print for the input Apple?",
+      options: ["Number of vowels: 1", "Number of vowels: 2", "Number of vowels: 3", "Number of vowels: 5"],
+      correct: 1,
+      explanation: "The vowels are A and e. The uppercase A is counted because of tolower."
+    },
+    {
+      question: "Why does isVowel call tolower(ch)?",
+      options: ["So that uppercase and lowercase vowels are both counted", "To convert the string to an int", "To remove consonants", "To find the end of the string"],
+      correct: 0,
+      explanation: "After tolower the function only has to compare with a, e, i, o and u, and it works for both cases."
+    }
+  ],
+
+  "gcd-recursion": [
+    {
+      question: "GCD of 48 and 18?",
+      options: ["6", "12", "24", "48"],
+      correct: 0,
+      explanation: "48÷18=2 remainder 12, 18÷12=1 remainder 6, 12÷6=2 remainder 0, GCD=6"
+    },
+    {
+      question: "What does gcd(100, 75) return?",
+      options: ["5", "15", "25", "75"],
+      correct: 2,
+      explanation: "gcd(100, 75) calls gcd(75, 25), then gcd(25, 0), which returns 25."
+    },
+    {
+      question: "What does gcd(7, 0) return?",
+      options: ["0", "1", "7", "It never stops"],
+      correct: 2,
+      explanation: "b is 0, so the base case returns a, which is 7."
+    }
+  ],
+
+  "power-function": [
+    {
+      question: "2^3 using recursion calls?",
+      options: ["3 calls", "4 calls", "2 calls", "1 call"],
+      correct: 1,
+      explanation: "power(2,3) -> 2*power(2,2) -> 2*2*power(2,1) -> 2*2*2*power(2,0) -> 2*2*2*1 = 4 calls"
+    },
+    {
+      question: "What does power(3, 0) return?",
+      options: ["0", "1", "3", "It never stops"],
+      correct: 1,
+      explanation: "The base case is y == 0, which returns 1."
+    },
+    {
+      question: "What does the program print for the input 2 10?",
+      options: ["2^10 = 20", "2^10 = 100", "2^10 = 512", "2^10 = 1024"],
+      correct: 3,
+      explanation: "The function multiplies 2 by itself 10 times, which gives 1024."
+    }
+  ],
+
+  "pointer-swap": [
+    {
+      question: "Why use pointers for swap?",
+      options: ["Faster", "Memory efficient", "Modify original variables", "To make copies of the values"],
+      correct: 2,
+      explanation: "Pointers allow function to modify original variables passed by address"
+    },
+    {
+      question: "What does the lesson program print after the swap call?",
+      options: ["After swap: x=10, y=20", "After swap: x=20, y=10", "After swap: x=20, y=20", "After swap: x=10, y=10"],
+      correct: 1,
+      explanation: "swap(&x, &y) exchanges the values at the two addresses, so x becomes 20 and y becomes 10."
+    },
+    {
+      question: "If swap took int a and int b by value, what would main see afterwards?",
+      options: ["The values swapped", "The original values unchanged", "Both variables set to 0", "A compile error"],
+      correct: 1,
+      explanation: "The function would swap copies of x and y. The originals in main would stay 10 and 20."
+    }
+  ],
+
+  "array-sum-pointer": [
+    {
+      question: "*(arr + 2) is same as?",
+      options: ["arr[2]", "arr + 2", "&arr[2]", "arr[2] + 2"],
+      correct: 0,
+      explanation: "*(arr + 2) dereferences arr + 2 positions, equivalent to arr[2]"
+    },
+    {
+      question: "What does the lesson program print for the sum?",
+      options: ["Sum of array elements: 10", "Sum of array elements: 15", "Sum of array elements: 5", "Sum of array elements: 12345"],
+      correct: 1,
+      explanation: "1 + 2 + 3 + 4 + 5 = 15."
+    },
+    {
+      question: "For int arr[] = {1, 2, 3, 4, 5}, what is the value of *(arr + 3)?",
+      options: ["3", "4", "5", "The address of arr[3]"],
+      correct: 1,
+      explanation: "arr + 3 points to arr[3], and the * operator reads the value, which is 4."
+    }
+  ],
+
+  "student-struct": [
+    {
+      question: "Access roll_no of first student?",
+      options: ["students.roll_no[0]", "students[0].roll_no", "roll_no.students[0]", "students[roll_no][0]"],
+      correct: 1,
+      explanation: "students[0].roll_no accesses roll_no member of first student"
+    },
+    {
+      question: "Which operator accesses a member of a structure variable such as students[0]?",
+      options: ["The dot operator", "The & operator", "The :: operator", "The # operator"],
+      correct: 0,
+      explanation: "A member of a structure variable is accessed with a dot, as in students[0].marks."
+    },
+    {
+      question: "In the lesson code, which grade does a student with 65 marks get?",
+      options: ["C", "D", "F", "B"],
+      correct: 2,
+      explanation: "The code has no D grade. Anything below 70 falls through to the final else, so the grade is F."
+    }
+  ],
+
+  "file-read-write-program": [
+    {
+      question: "Function to write formatted data to file?",
+      options: ["fwrite()", "fprintf()", "fputs()", "fputc()"],
+      correct: 1,
+      explanation: "fprintf() writes formatted data to file, like printf() for files"
+    },
+    {
+      question: "What does the program print after reading the record back from the file?",
+      options: ["Name: John, Roll: 101, Marks: 85.50", "Name: John, Roll: 101, Marks: 85", "Name: John Roll: 101 Marks: 85.5", "Data from file: only"],
+      correct: 0,
+      explanation: "fprintf wrote \"John 101 85.50\" and fscanf read it back into the same members. The %.2f format prints 85.50."
+    },
+    {
+      question: "Why does the program check whether file == NULL after fopen()?",
+      options: ["fopen returns NULL when it cannot open the file", "fopen returns NULL when the file is closed", "NULL means the file is empty", "The check closes the file"],
+      correct: 0,
+      explanation: "fopen returns NULL on failure, for example when the path does not exist. Using that NULL pointer would crash the program."
+    }
+  ],
+
+  "star-pattern": [
+    {
+      question: "For right triangle with 3 rows, row 2 has?",
+      options: ["1 star", "2 stars", "3 stars", "6 stars"],
+      correct: 1,
+      explanation: "Row i has i stars, so row 2 has 2 stars"
+    },
+    {
+      question: "How many stars does the right triangle with 5 rows print in total?",
+      options: ["10", "15", "20", "25"],
+      correct: 1,
+      explanation: "Row i has i stars, so the total is 1 + 2 + 3 + 4 + 5 = 15."
+    },
+    {
+      question: "How many stars are in the second row of the inverted right triangle with 5 rows?",
+      options: ["2", "3", "4", "5"],
+      correct: 2,
+      explanation: "The inverted triangle starts with 5 stars, so the second row has 4."
+    }
   ]
 };
 

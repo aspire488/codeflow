@@ -1,0 +1,10 @@
+insert 3 -> slot 3, load factor 1/5
+insert 8 -> slot 4, load factor 2/5
+rehash: 2 keys, 5 slots -> 11 slots
+insert 13 -> slot 2, load factor 3/11
+insert 18 -> slot 7, load factor 4/11
+insert 23 -> slot 1, load factor 5/11
+rehash: 5 keys, 11 slots -> 23 slots
+insert 28 -> slot 5, load factor 6/23
+Result: 23 - - 3 - 28 - - 8 - - - - 13 - - - - 18 - - - -
+Keys lost by rehashing: 0

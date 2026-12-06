@@ -1,0 +1,8 @@
+Result: found at index 2
+Result: found at index 1
+Result: not found
+Result: not found
+Update 20 to 99: done
+Result: 10 99 30 20
+Update 7 to 1: not found
+Result: 10 99 30 20

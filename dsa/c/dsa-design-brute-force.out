@@ -1,0 +1,10 @@
+Pairs that add up to 9:
+  pair 4 + 5 (positions 2 and 4)
+Found 1 pair(s) after 15 checks
+Subsets of 6 numbers that add up to 9: 2 (out of 64 subsets tried)
+Target 1000: 0 pairs after 15 checks
+Empty array: 0 pairs after 0 checks
+n = 10: about 45 pair checks, 1024 subsets
+n = 20: about 190 pair checks, 1048576 subsets
+n = 30: about 435 pair checks, 1073741824 subsets
+Result: 1 2

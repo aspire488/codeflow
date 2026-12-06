@@ -1,0 +1,17 @@
+Static array: 5 elements, fixed at compile time
+Access by position: fixed_scores[3] = 60
+Dynamic list: count and capacity as it grows
+  after appending 11: count 1, capacity 2
+  after appending 22: count 2, capacity 2
+  after appending 33: count 3, capacity 4
+  after appending 44: count 4, capacity 4
+  after appending 55: count 5, capacity 8
+Non-linear: a tree where node i has parent parent[i]
+  node 0 is the root
+  node 1 hangs under node 0
+  node 2 hangs under node 0
+  node 3 hangs under node 1
+  node 4 hangs under node 1
+  node 5 hangs under node 2
+Node 0 has 2 successors, which no single line can express
+Result: static=5 dynamic=5

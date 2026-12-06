@@ -1,0 +1,15 @@
+perfect: nodes=7 height=2 full=yes complete=yes perfect=yes skewed=no balanced=yes
+perfect: leaves=4, two-child nodes=3, leaves = two-child nodes + 1: yes
+full: nodes=5 height=2 full=yes complete=yes perfect=no skewed=no balanced=yes
+full: leaves=3, two-child nodes=2, leaves = two-child nodes + 1: yes
+complete: nodes=6 height=2 full=no complete=yes perfect=no skewed=no balanced=yes
+complete: leaves=3, two-child nodes=2, leaves = two-child nodes + 1: yes
+gappy: nodes=6 height=2 full=no complete=no perfect=no skewed=no balanced=yes
+gappy: leaves=3, two-child nodes=2, leaves = two-child nodes + 1: yes
+skewed: nodes=3 height=2 full=no complete=no perfect=no skewed=right balanced=no
+skewed: leaves=1, two-child nodes=0, leaves = two-child nodes + 1: yes
+single: nodes=1 height=0 full=yes complete=yes perfect=yes skewed=no balanced=yes
+single: leaves=1, two-child nodes=0, leaves = two-child nodes + 1: yes
+Height of an empty tree: -1
+Maximum nodes at level 3: 8
+Maximum nodes in a tree of height 3: 15

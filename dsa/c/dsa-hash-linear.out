@@ -1,0 +1,22 @@
+insert 14 -> placed in slot 0
+insert 21 -> placed in slot 1
+insert 7 -> placed in slot 2
+insert 8 -> placed in slot 3
+search 7 -> found in slot 2
+delete 21 -> tombstone left
+search 7 -> found in slot 2
+insert 28 -> placed in slot 1
+Load factor: 4/7, tombstones: 0
+Result: 14 28 7 8 - - -
+Full table of 3:
+insert 0 -> placed in slot 0
+insert 1 -> placed in slot 1
+insert 2 -> placed in slot 2
+insert 3 -> table full
+search 3 -> not found
+delete 9 -> not present
+Wraparound in a table of 5:
+insert 4 -> placed in slot 4
+insert 9 -> placed in slot 0
+insert 14 -> placed in slot 1
+Wrap result: 9 14 - - 4

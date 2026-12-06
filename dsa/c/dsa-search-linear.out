@@ -1,0 +1,19 @@
+Looking for 5 in 6 elements
+Result: 4
+Comparisons: 5
+Looking for 42 in 6 elements
+Result: -1
+Comparisons: 6
+Looking for 3 in 6 elements
+Result: 1
+Comparisons: 2
+Looking for 7 in 6 elements
+Result: 0
+Comparisons: 1
+Looking for 1 in 0 elements
+Result: -1
+Comparisons: 0
+Looking for 4 in 1 elements
+Result: 0
+Comparisons: 1
+Sorted early exit, looking for 9: index -1 after 4 comparisons

@@ -1,0 +1,13 @@
+Min heap built by inserting 5 3 8 4 9 7: 3 4 7 5 9 8
+Insert 2
+Result: 2 4 3 5 9 8 7
+Delete root (removed 2)
+Result: 3 4 7 5 9 8
+Max heap built by inserting 5 3 8 4 9 7: 9 8 7 3 4 5
+Insert 10
+Result: 10 8 9 3 4 5 7
+Delete root (removed 10)
+Result: 9 8 7 3 4 5
+Delete from empty heap: 0
+Insert into full heap: 0
+Last removed: 4, size now 0

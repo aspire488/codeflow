@@ -1,0 +1,14 @@
+Preorder, recursive
+Result: 1 2 4 5 3 6
+Inorder, recursive
+Result: 4 2 5 1 3 6
+Postorder, recursive
+Result: 4 5 2 6 3 1
+Preorder, explicit stack
+Result: 1 2 4 5 3 6
+Inorder, explicit stack
+Result: 4 2 5 1 3 6
+Postorder, explicit stack
+Result: 4 5 2 6 3 1
+Empty tree, inorder: []
+Left chain, inorder with a stack: 4 3 2 1

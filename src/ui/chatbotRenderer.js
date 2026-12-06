@@ -73,6 +73,11 @@ function updateChatCount() {
   count.classList.toggle('is-near-limit', input.value.length >= 450);
 }
 
+function syncChatViewport() {
+  const screen = document.getElementById('chatbot-screen');
+  if (screen && window.visualViewport) screen.style.setProperty('--chat-vh', `${window.visualViewport.height}px`);
+}
+
 function renderChatbot() {
   const log = document.getElementById('chat-messages');
   const input = document.getElementById('chat-input');
@@ -80,22 +85,26 @@ function renderChatbot() {
   if (!log) return;
 
   if (!log.childElementCount) {
-    appendChatMessage(
-      'Hi, I am the CodeFlow study assistant. Ask about a concept, a keyword or an error message, or pick a question below. Anything outside my C, HTML, CSS and JavaScript knowledge base may get no answer.',
-      'bot'
-    );
+    appendChatMessage('Hi, I am the CodeFlow Study Assistant. Ask about a concept, a keyword or an error message, or pick a question below.', 'bot');
   }
 
   renderChatSuggestions();
   hideChatSuggestionsIfStarted();
   updateChatCount();
 
+  syncChatViewport();
   if (chatBound) return;
   chatBound = true;
   input?.addEventListener('input', updateChatCount);
   send?.addEventListener('click', sendChatMessage);
+  // On phones the keyboard shrinks the visual viewport, not the layout one; follow it so the composer stays in view.
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncChatViewport);
+    window.visualViewport.addEventListener('scroll', () => { if (getCurrentRoute() === 'chatbot' && window.scrollY) window.scrollTo(0, 0); });
+  }
   input?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    // Enter that confirms an IME candidate (isComposing; keyCode 229 on Safari) must not send.
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
       event.preventDefault();
       sendChatMessage();
     }
@@ -107,10 +116,8 @@ function answerFromKnowledgeBase(text) {
     return 'The knowledge base did not load, so I cannot answer right now. The rest of CodeFlow still works.';
   }
   try {
-    const answer = KNOWLEDGE_BASE.getResponse(text);
-    return answer && String(answer).trim()
-      ? answer
-      : 'I do not have a matching entry for that yet. Try naming the concept directly - for example "pointer arithmetic" or "flex-direction".';
+    // getResponse always ends in a non-empty default answer, so there is no empty case to handle.
+    return KNOWLEDGE_BASE.getResponse(text);
   } catch (error) {
     console.error('[chat] knowledge base failed:', error);
     return 'Something went wrong while looking that up. Please try rephrasing.';

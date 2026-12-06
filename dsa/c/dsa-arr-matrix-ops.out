@@ -1,0 +1,14 @@
+Add two 2 x 3 matrices
+Result: 7 7 7 | 7 7 7
+Transpose a 2 x 3 matrix into 3 x 2
+Result: 1 4 | 2 5 | 3 6
+Multiply 2 x 3 by 3 x 2
+Result: 58 64 | 139 154
+  multiplications: 12 (2 x 3 x 2)
+Multiply 2 x 3 by 2 x 3
+  shapes do not fit, multiplications done: 0
+Multiplying by the identity changes nothing
+Result: 2 3 | 4 5
+Multiplication is not commutative: A x B then B x A
+Result: 2 1 | 4 3
+Result: 3 4 | 1 2

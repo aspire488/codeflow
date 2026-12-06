@@ -1,0 +1,24 @@
+Example
+Result: 1 2 2 3 3 4 8
+Counts: comparisons=12 moves=7
+Already sorted
+Result: 1 2 3 4 5 6
+Counts: comparisons=10 moves=6
+Reverse sorted
+Result: 1 2 3 4 5 6
+Counts: comparisons=10 moves=6
+All equal: one slot
+Result: 7 7 7 7
+Counts: comparisons=6 moves=4
+Negatives and duplicates: slots start at the minimum
+Result: -2 -2 0 3 3
+Counts: comparisons=8 moves=5
+Single element
+Result: 9
+Counts: comparisons=0 moves=1
+Empty
+Result: 
+Counts: comparisons=0 moves=0
+A huge spread would need a 2 billion slot array
+Rejected: value range too large
+Stability, keys 2 1 2 1 sort to: 1b 1d 2a 2c

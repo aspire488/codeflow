@@ -66,9 +66,12 @@ test('buildFlowchart classifies decisions, processes and terminators', () => {
 test('output prediction normalises whitespace and case but rejects wrong output', () => {
   const engine = loadEngine('src/engines/outputPredictionEngine.js');
 
-  assert.equal(engine.normalizeOutput('  1 2 3 '), engine.normalizeOutput('123'));
+  // Whitespace runs collapse to one space but are never removed: C prints 'Two Three' and 'TwoThree' differently.
+  assert.equal(engine.normalizeOutput('  1 '+String.fromCharCode(10)+' 2   3 '), '1 2 3');
+  assert.notEqual(engine.normalizeOutput('1 2 3'), engine.normalizeOutput('123'));
   assert.equal(engine.checkOutputAnswer('123', '123').correct, true);
-  assert.equal(engine.checkOutputAnswer(' 1 2 3 ', '123').correct, true);
+  assert.equal(engine.checkOutputAnswer(' 1  2'+String.fromCharCode(10)+'3 ', '1 2 3').correct, true);
+  assert.equal(engine.checkOutputAnswer('1 2 3', '123').correct, false);
   assert.equal(engine.checkOutputAnswer('abc', '123').correct, false);
   assert.equal(engine.checkOutputAnswer('', '123').correct, false);
 });
@@ -258,7 +261,7 @@ test('prediction XP: only a correct, unrevealed, first answer per question earns
   const d = (...a) => engine.predictionXpDecision(...a);
   assert.equal(d('q1', true, false, []).award, true);
   assert.equal(d('q1', true, true, []).award, false, 'revealed');
-  assert.match(d('q1', true, true, []).reason, /revealed/);
+  assert.match(d('q1', true, true, []).reason, /showed the output/);
   assert.equal(d('q1', true, false, ['q1']).award, false, 'already awarded');
   assert.equal(d('q1', false, false, []).award, false);
 });

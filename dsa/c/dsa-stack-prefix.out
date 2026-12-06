@@ -1,0 +1,23 @@
+Infix: a+b*c
+Reversed and swapped: c*b+a
+Before the final reverse: cb*a+
+Result: +a*bc
+Infix: (a+b)*c
+Reversed and swapped: c*(b+a)
+Before the final reverse: cba+*
+Result: *+abc
+Infix: a-b-c
+Reversed and swapped: c-b-a
+Before the final reverse: cba--
+Result: --abc
+Infix: a^b^c
+Reversed and swapped: c^b^a
+Before the final reverse: cb^a^
+Result: ^a^bc
+Infix: a*(b+c)/d
+Reversed and swapped: d/(c+b)*a
+Before the final reverse: dcb+a*/
+Result: /*a+bcd
+Infix: (a+b
+Reversed and swapped: b+a)
+Result: invalid

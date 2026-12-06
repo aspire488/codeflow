@@ -1,0 +1,30 @@
+Insert 99 at position 1 of 10 20 30
+Result: 10 99 20 30
+  shifts: 2
+Insert 99 at the end (position 3)
+Result: 10 20 30 99
+  shifts: 0
+Insert 99 at the front (position 0)
+Result: 99 10 20 30
+  shifts: 3
+Insert at position 7 (invalid)
+Result: 10 20 30 (invalid position)
+  shifts: 0
+Insert into a full array
+Result: 1 2 3 4 5 6 (overflow)
+  shifts: 0
+Delete position 1 of 10 20 30 40
+Result: 10 30 40
+  shifts: 2
+Delete the last element
+Result: 10 20 30
+  shifts: 0
+Delete the only element
+Result: (empty)
+  shifts: 0
+Delete from an empty array
+Result: (empty) (underflow)
+  shifts: 0
+Delete position 9 (invalid)
+Result: 10 20 30 40 (invalid position)
+  shifts: 0

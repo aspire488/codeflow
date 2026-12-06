@@ -1,0 +1,22 @@
+Example
+Result: 10 30 40 50 70 80 90
+Counts: comparisons=13 swaps=5
+Already sorted: a last-element pivot is the worst case
+Result: 1 2 3 4 5 6 7 8
+Counts: comparisons=28 swaps=0
+Reverse sorted: also the worst case
+Result: 1 2 3 4 5 6 7 8
+Counts: comparisons=28 swaps=4
+All equal: strict < sends everything right, also quadratic
+Result: 7 7 7 7
+Counts: comparisons=6 swaps=3
+Negatives and duplicates
+Result: -2 -2 0 3 3
+Counts: comparisons=8 swaps=3
+Single element
+Result: 9
+Counts: comparisons=0 swaps=0
+Empty
+Result: 
+Counts: comparisons=0 swaps=0
+Stability, keys 5 5 5 sort to: 5c 5a 5b

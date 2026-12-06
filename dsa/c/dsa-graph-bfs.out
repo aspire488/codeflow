@@ -1,0 +1,8 @@
+Result: A B C D E
+Distance in edges from A: A=0 B=1 C=1 D=2 E=3 F=unreached
+Result: D B C E A
+Distance in edges from D: A=2 B=1 C=1 D=0 E=1 F=unreached
+Result: F
+Distance in edges from F: A=unreached B=unreached C=unreached D=unreached E=unreached F=0
+Result: A
+Distance in edges from A: A=0

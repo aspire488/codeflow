@@ -1,0 +1,25 @@
+Example
+Result: 2 24 45 66 75 90 170 802
+Counts: comparisons=14 moves=24
+Already sorted
+Result: 1 2 3 4 5 6
+Counts: comparisons=10 moves=6
+Reverse sorted
+Result: 1 2 3 4 5 6
+Counts: comparisons=10 moves=6
+All equal: one pass
+Result: 7 7 7 7
+Counts: comparisons=6 moves=4
+Negatives and duplicates
+Result: -2 -2 0 3 3
+Counts: comparisons=8 moves=5
+Single element
+Result: 9
+Counts: comparisons=0 moves=1
+Empty
+Result: 
+Counts: comparisons=0 moves=0
+INT_MAX and INT_MIN: ten passes
+Result: -2147483648 0 2147483647
+Counts: comparisons=4 moves=30
+Stability, keys 21 11 22 12 sort to: 11b 12d 21a 22c

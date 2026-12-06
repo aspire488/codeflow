@@ -1,38 +1,81 @@
-# CodeFlow visual design research
+# CodeFlow design research and direction
 
-Research checked 1 November 2026. This is a pattern board, not a request to copy another product. The live CodeFlow app remains the source of truth for content, supported interactions, and saved progress.
+Research redone 2 November 2026. Each reference was opened in a real browser with Playwright (1280 × 800, no login) and the screenshot reviewed, except where the table says otherwise. Text-only fetches are not counted as visual inspection.
 
-## Direction for CodeFlow
+## References
 
-Keep the dark `#0d1117` canvas, blue action color, Inter, Material Symbols, and the existing left navigation. Organize overview screens as a responsive editorial grid: a primary learning action, compact real metrics, and subject or activity groups. Keep reading screens narrower than dashboards. Put controls beside the code or data they affect. Make empty states explain and launch the first useful action. Use restrained borders, surfaces, and one meaningful accent; omit charts, activity history, streaks, or awards unless the application actually records them. On phones, stack the primary action before summaries and move navigation into the existing drawer.
+| Reference | What happened | What it showed |
+|---|---|---|
+| Exercism, C track | Reviewed | A language track is treated as a place with its own identity, large count, and one clear join action. Underlined key numbers carry the page. |
+| Brilliant home | Reviewed | The product's interactive problems are the imagery. Primary buttons have a physical bottom edge. |
+| Duolingo home | Reviewed | Same tactile, edged buttons; strong single-colour identity; a single decision per screen. |
+| Linear home | Reviewed | The real product UI is the showcase. Quiet text hierarchy without card borders; marker colour only on status. |
+| Raycast home | Reviewed | One loud colour against dark, spent in one place. Everything else is restrained. |
+| Watermelon UI dashboards | Reviewed | A catalog of dashboard templates: stat tiles, charts, sidebars. Useful as a list of what CodeFlow must not become. |
+| Dribbble "learning dashboard" | Reviewed search page only | Most top shots are the same kit: pastel stat tiles, hours-spent charts, leaderboards, avatars. Rejected as a direction. |
+| Pinterest search | Blocked | A login dialog covers a blurred grid. Nothing was usable. |
+| Behance search | Blocked | HTTP 403. |
+| Replit home | Blocked | Cloudflare 403. |
 
-## Relevant examples inspected
+## Patterns adopted
 
-| Example | Source | Pattern observed | Application to CodeFlow |
-|---|---|---|---|
-| Codecademy dashboard update | [Codecademy Help](https://help.codecademy.com/hc/en-us/articles/1260801844089-Updates-to-your-Dashboard) | Resume the latest course, then show targets and recommendations; separate Dashboard from My Learning. | Make “continue” the primary action, with discovery and stats below. Avoid weekly targets because CodeFlow does not track time or weeks. |
-| Codecademy new dashboard | [Codecademy](https://www.codecademy.com/resources/blog/the-new-dashboard) | In-progress and completed courses are distinct and resumable; progress sits beside a direct Continue action. | Use actual completion state and attach next steps to subject/topic progress. |
-| Khan Academy student progress | [Khan Academy Help](https://support.khanacademy.org/hc/en-us/articles/360032987591-How-can-I-understand-my-progress-in-Khan-Academy) | Mastery report pairs activity totals with an activity log; progress changes can reflect prerequisites. | Make scores and completed topics traceable to saved actions. Do not imitate activity minutes or prerequisite mastery without data. |
-| Student Dashboard UI – EdTech | [Teesha Rathore, Dribbble](https://dribbble.com/shots/26098296-Student-Dashboard-UI-EdTech-Platform) | Personalized overview groups progress with upcoming work and accessibility-aware themes. | Pair completion with an immediately actionable next lesson; no leaderboard in a private single-user app. |
-| Learning Dashboard UI | [Juice Lab, Dribbble](https://dribbble.com/shots/27052532-Learning-Dashboard-UI) | Calm overview balances completion, activity, and a next milestone without making analytics feel dominant. | Keep the overview encouraging, but use only persisted scores and topic completions. |
-| Learning Dashboard | [Sarand Kadriu, Dribbble](https://dribbble.com/shots/26508137-Learning-Dashboard-UI-Design) | Clear sidebar, current learning status, and explicit in-progress/completed modules. | Preserve stable navigation and show subject-level completion with clear counts. |
-| LMS Dark Dashboard | [Habib, Dribbble](https://dribbble.com/shots/26438603-Learning-Management-System-Dark-Dashboard) | Dark surfaces, grouped course cards, and category color as a scan cue. | Use neutral cards and blue completion cues; reject the unrelated purple/gold category palette and decorative gradients. |
-| Mobile e-learning dashboard | [Kyle Dekker, Dribbble](https://dribbble.com/shots/7145092-e-Learning-Student-Mobile-App-Dashboard-Interface) | Mobile home prioritizes recently visited courses, progress, and schedules. | On mobile, put Continue first and stack compact subject cards; no schedule is invented. |
-| Learning progress mobile app | [Imran Jakir / Kites Design, Dribbble](https://dribbble.com/shots/26777686-Learning-Progress-App-UI-Modern-EdTech-Mobile-App-Design) | Progress categories and time-series insights are visually distinct on a small screen. | Keep category progress distinct and responsive; omit time-based charts because CodeFlow has no session-duration data. |
-| Dashboard composition | [shadcn/ui dashboard-01](https://ui.shadcn.com/blocks?category=dashboard) | Sidebar, summary cards, chart, and table are separate composable regions, with compact spacing and repeated component rules. | Use a reusable content grid and a real quiz table; no charts without a meaningful data series. Do not add React/shadcn dependencies to this vanilla app. |
-| Dashboard insights | [Linear Docs](https://linear.app/docs/dashboards) | Metrics, charts, and tables are inspectable and filterable; overview and detail coexist. | Keep quiz scores linked to their lesson/retake actions instead of presenting anonymous totals. |
-| Developer workspace | [CodeSandbox Web Interface](https://codesandbox.stream/docs/learn/editors/web-interface) | Tool rail, editor, and preview/support panels have clear, persistent roles. | Keep visualization code, controls, and result panels distinct; preserve mobile stacking and sticky transport. |
-| Watermelon dashboard templates | [Watermelon UI](https://ui.watermelon.sh/dashboards) and [Medesk Dashboard](https://ui.watermelon.sh/dashboard/medesk-dashboard) | Full-page dashboard references organize operational modules in a consistent grid and document light/dark support. | Borrow consistent panel rhythm and explicit theme tokens, not its framework or domain-specific metrics. |
-| SaaS dashboard examples | [SaaSFrame](https://www.saasframe.io/blog/saas-dashboard-design-examples?32cf5f74_page=2) | Resend uses restraint; Routine explains an empty state with a checklist; Cloudflare and Pitch orient new and returning users. | Keep real learning actions dominant; empty state is a first-lesson invitation and must never show fake activity. |
-| Dialog and focus patterns | [Radix Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) | Labeled dialogs, focus trap, Escape handling, and focus restoration are expected behavior. | Preserve native/vanilla implementation and verify keyboard behavior rather than adding a React primitive. |
+- **The product is the picture** (Brilliant, Linear). The dashboard shows the next lesson's real code, not an illustration.
+- **One loud colour with one meaning** (Raycast). Marigold means "this runs next".
+- **Keys that press** (Brilliant, Duolingo). The primary button has a bottom edge and travels when pressed.
+- **A track feels like a place** (Exercism). Each subject has a colour, a count and its own row.
+- **Hierarchy from type and space, not boxes** (Linear). Fewer borders; panels only where something is really a separate surface.
 
-## Reference patterns not adopted
+## Patterns rejected
 
-- Leaderboards, mentor cards, streaks, calendars, XP projections, and activity timelines from concept screens: CodeFlow has no corresponding source data or social system.
-- Arbitrary charts and stat grids: only use when they answer a learning question and are derived from saved data.
-- Heavy gradients, glass surfaces, neon, oversized corner radii, or 3D/scroll animation: visually loud and poorly matched to CodeFlow's focused developer-learning product.
-- Copying React/Tailwind component code from Watermelon, shadcn, Magic UI, Aceternity, or 21st.dev: these examples informed layout and state patterns; the current lightweight vanilla architecture is sufficient.
+- Stat tiles, hours-learned charts, leaderboards, streak flames: CodeFlow records none of that data, and inventing it is forbidden.
+- Hearts or penalties for wrong answers (Duolingo): exploring wrong answers is how a learner traces code.
+- Pastel gradients, glass, avatars, mascots, floating 3D cards: decoration with no information.
+- Scroll-jacking and parallax: they fight a reading product.
+- Copying component code: CodeFlow stays vanilla JavaScript.
 
-## Access notes
+## Direction: Execution
 
-Direct browsing worked for Awwwards, Dribbble, Land-book, Mobbin, SaaSFrame, Watermelon UI, 21st.dev, Magic UI, Aceternity UI, shadcn/ui, and Radix. Pinterest returned 403; Behance returned 403; Godly redirected to an inaccessible `recent.design`; Refero had no readable page content; Page Flows and Screenlane returned 403. Those pages are not represented as inspected examples. No login-gated screen set was used as a source.
+CodeFlow's subject is a program running one line at a time, so the interface behaves like a debugger pointed at your learning.
+
+**The one memorable thing is the marker**, a marigold triangle: the same glyph as a debugger's current-line arrow. It is the brand mark, it slides between nav items, it marks your next lesson and the line that runs next. Since v1.3 marigold appears **only** as this triangle: not on buttons, tips, eyebrows, progress bars or selection. `tests/v13-shell.test.cjs` enforces it.
+
+**Light theme is paper and ink** (v1.3): a printed program listing. Warm paper surfaces and ink text; code panels stay dark like a terminal on the desk; the marker deepens to `#c78a00` to keep 3:1 on paper.
+
+**The second idea is the memory map.** Course progress is a strip of cells, one per real topic, the way a memory diagram draws bytes. Filled cells are finished topics, the marker sits on the next one. It's derived entirely from saved progress and needs no invented statistics.
+
+### Tokens (`styles.css`)
+
+| Role | Dark | Light |
+|---|---|---|
+| Canvas `--bg` | `#0f1220` low-saturation ink | `#f3f0e8` paper |
+| Panels `--surface`, `--surface-2` | `#151828`, `#1d2133` | `#faf8f3`, `#ece8de` |
+| Text `--text`, `--text-muted`, `--text-faint` | `#eceef8`, `#a9aec8`, `#858ba6` | `#211d16`, `#554e42`, `#6b6456` |
+| Focus and selection `--accent` (links are underlined text) | `#a5aeff` | `#3b45c4` |
+| Primary key `--key` / `--key-ink` | `#eceef8` / `#0f1220` | `#211d16` / `#faf8f3` |
+| Marker `--marker` (triangle only) | `#ffc233` | `#c78a00` |
+| Right, wrong | `--success`, `--danger` and `-ink`, `-soft` | same names |
+| Subjects | `--subj-c`, `--subj-html`, `--subj-css`, `--subj-js`, `--subj-dsa` | same names |
+| Code surfaces | `--code-bg`, `--code-bar`, `--code-text`, `--code-faint`, `--code-active`, `--code-marker` | ink in both themes |
+
+### Type
+
+- **Bricolage Grotesque** for headings. Large, tight, with character. It carries the editorial voice.
+- **Atkinson Hyperlegible Next** for reading. Designed for legibility, which suits a learning product.
+- **JetBrains Mono** for code and for values learners compare (addresses, counts, indexes). Not for labels.
+
+Scale: `--fs-12` to `--fs-32`. Weights 400 to 600, never heavier, no italics. Prose stays under about 70 characters a line.
+
+### Layout and shape
+
+- The document is the only page scroller. Sidebar and topbar are sticky. Avoid nested vertical scroll; horizontal scroll is fine inside code blocks and wide diagrams.
+- Shape follows hierarchy: cells `--r-xs` (3px), controls `--r-sm` (8px), panels `--r-md` (14px). Don't give everything the same radius.
+- Prefer space and type to borders. Use `--surface` panels only for genuinely separate surfaces. Avoid grids of identical cards.
+- Left-aligned. Vary density by purpose: lessons are narrow and calm; the visualizer and lab are dense and wide.
+
+### Motion
+
+Motion answers an action or shows a change. There is one orchestrated moment: on the dashboard the marker runs down the real code once and stops. Otherwise: screen entrance (240ms), the sliding nav marker, buttons pressing, feedback appearing, progress filling, the active line and visualization state moving. No hover lift on every card, no staggered fade-ups by default, no looping decoration. `prefers-reduced-motion` turns it all off, globally, in `styles.css`.
+
+### Words
+
+Sentence case. No all-caps labels, no eyebrow above every heading, no "A · B · C" strings, no "→" on links, no marketing words. Say what a control does; an action keeps its name through the flow. Errors say what happened and what to do. Empty screens offer the next action. Never show a number the app didn't compute from saved data.

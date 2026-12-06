@@ -1,0 +1,4 @@
+Result: total=13 edges=B-C A-C D-E E-F B-D
+Result: total=3 edges=A-B C-D partial
+Result: total=2 edges=A-B B-C
+Result: total=0 edges=(none)

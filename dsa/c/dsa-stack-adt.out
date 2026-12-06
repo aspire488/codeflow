@@ -1,0 +1,10 @@
+start    -> []  top=-1
+push 3   -> [3]  top=0
+push 4   -> [3 4]  top=1
+push 5   -> [3 4 5]  top=2
+pop returned 5
+pop      -> [3 4]  top=1
+peek returned 4
+peek     -> [3 4]  top=1
+Result: stack: 3 4 | overflow: 0 | underflow: 0
+Popped in order: 4 3 2 1

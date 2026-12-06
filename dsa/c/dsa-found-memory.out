@@ -1,0 +1,6 @@
+Result: sum of squares 0..4 = 30
+calloc block: 0 0 0 0
+After realloc to 8 ints: first five kept (sum 30), all eight sum 140
+After free, pointer cleared: NULL
+free(NULL) did nothing and is safe
+Every block freed exactly once

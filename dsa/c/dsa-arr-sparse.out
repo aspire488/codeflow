@@ -1,0 +1,6 @@
+Result: nnz=3 (0,2,5) (2,0,7) (2,3,2)
+Dense: 16 numbers. Triplet form: 9 numbers (3 per entry) plus the 3-number header.
+lookup(0,2) = 5, lookup(2,3) = 2, lookup(1,1) = 0 (absent means zero)
+Result: nnz=0
+Result: nnz=4 (0,0,1) (0,1,2) (1,0,3) (1,1,4)
+Full 2 x 2: dense 4 numbers, triplets 12 numbers: sparse form loses.

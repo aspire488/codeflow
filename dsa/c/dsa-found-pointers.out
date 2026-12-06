@@ -1,0 +1,11 @@
+x = 25, *p = 25, p points at x: yes
+After swap: a = 2, b = 1
+q points at index 0
+After q += 3: index 3, *q = 40, byte offset 12
+*(arr + 1) = 20 and arr[1] = 20: the same element
+Distance from arr[1] to arr[4]: 3 elements
+Result: largest = 50 at index 4
+max_element of an empty array is NULL: yes
+Walk: 10 20 30 40 50
+After changing cursor through **where: index 4
+A NULL pointer is safe to test, never to dereference: is NULL

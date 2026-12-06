@@ -1,0 +1,21 @@
+Table of 5 buckets:
+insert 12 -> added (bucket 2)
+insert 22 -> added (bucket 2)
+insert 7 -> added (bucket 2)
+insert 8 -> added (bucket 3)
+search 22 -> found
+delete 12 -> unlinked
+search 12 -> not found
+Load factor: 3/5
+Result: - - 22,7 8 -
+Table of 3 buckets, more keys than buckets:
+insert 3 -> added (bucket 0)
+insert 3 -> already present (bucket 0)
+delete 9 -> not present
+insert 6 -> added (bucket 0)
+insert 9 -> added (bucket 0)
+insert 12 -> added (bucket 0)
+insert 1 -> added (bucket 1)
+insert 2 -> added (bucket 2)
+Load factor: 6/3
+Result: 3,6,9,12 1 2

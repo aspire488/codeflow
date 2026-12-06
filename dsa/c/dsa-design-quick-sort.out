@@ -1,0 +1,12 @@
+pivot 5 lands at index 3: left [3 1 2] right [9 7 8]
+pivot 2 lands at index 1: left [1] right [3]
+pivot 8 lands at index 5: left [7] right [9]
+Result: 1 2 3 5 7 8 9
+Already sorted input:
+pivot 5 lands at index 4: left [1 2 3 4] right []
+pivot 4 lands at index 3: left [1 2 3] right []
+pivot 3 lands at index 2: left [1 2] right []
+pivot 2 lands at index 1: left [1] right []
+pivot 4 lands at index 0: left [] right [4 4]
+pivot 4 lands at index 1: left [] right [4]
+all equal: 4 4 4

@@ -1,0 +1,12 @@
+Built from 50 30 70 20 40 60 80, inorder: 20 30 40 50 60 70 80
+Insert 45
+Result: 20 30 40 45 50 60 70 80
+Insert 40 again: duplicate ignored
+Search 60
+Result: found at depth 2
+Search 65
+Result: not found
+Minimum and maximum
+Result: min 20 max 80
+Empty tree minimum: none
+Single node: min 7 max 7

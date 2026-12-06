@@ -1,0 +1,11 @@
+Levels:
+  level 0: 1
+  level 1: 2 3
+  level 2: 4 5 6
+Widest level: 3 nodes
+Result: 1 2 3 4 5 6
+Result: 
+Levels:
+  level 0: 42
+Widest level: 1 nodes
+Result: 42
