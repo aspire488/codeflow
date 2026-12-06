@@ -2,7 +2,7 @@
 
 All notable changes to CodeFlow are documented here.
 
-## [1.3.0] - unreleased
+## [1.3.0] - 2026-12-06
 
 Includes the unreleased 1.2 redesign ("Execution": program-counter marker, memory-map progress) and the first part of the DSA-in-C track, then an "unslop" design pass and a full functional audit. Three critic agents and three tester agents reviewed the build; every confirmed bug below has a regression test.
 
